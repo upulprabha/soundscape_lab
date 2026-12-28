@@ -1,0 +1,2435 @@
+<!--
+  ==============================================================================
+  SoundScape Lab — Scientific Soundscape & Acoustics Workbench
+  Copyright (c) 2026 Mr. Upul Prabhashana (musicologist). All Rights Reserved.
+
+  Author:      Mr. Upul Prabhashana (musicologist)
+  Title:       Lecturer, Department of Musicology
+  Faculty:     Faculty of Music
+  Institution: UVPA Sri Lanka (University of the Visual & Performing Arts)
+  Contact:     prabhashana.u@vpa.ac.lk
+
+  Zero-external-dependency, 100% offline-ready scientific research workbench.
+  Designed for Redmi Pad 2 tablets, mobile phones, desktops, and APK WebViews.
+  Unauthorized commercial redistribution without permission is prohibited.
+  ==============================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="author" content="Mr. Upul Prabhashana (musicologist), Lecturer, Department of Musicology, Faculty of Music, UVPA Sri Lanka" />
+  <meta name="copyright" content="© 2026 Mr. Upul Prabhashana (musicologist). All Rights Reserved." />
+  <meta name="contact" content="prabhashana.u@vpa.ac.lk" />
+  <meta name="description" content="Scientific Soundscape & Acoustics Workbench featuring real-time ecoacoustics, ISO 12913-2/3 circumplex surveys, Exponential Sine Sweep RIR deconvolution, and offline data logging." />
+  <title>SoundScape Lab — Scientific Soundscape &amp; Acoustics Workbench</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET (100% Offline, Zero External CSS Dependencies)
+       ===================================================================== */
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #8b5cf6;
+      --radius: 14px;
+      --font-sans: 'Noto Sans Sinhala', 'Nirmala UI', 'Iskoola Pota', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    html[lang="si"] body { line-height: 1.6; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 42px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      min-height: 42px;
+      color: var(--text);
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--cyan);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+
+    /* Touch-friendly Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 30px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--cyan);
+      border: 2px solid var(--bg);
+      margin-top: -8px;
+    }
+    input[type="range"].r-emerald::-webkit-slider-thumb { background: var(--emerald); }
+    input[type="range"].r-amber::-webkit-slider-thumb { background: var(--amber); }
+    input[type="range"].r-rose::-webkit-slider-thumb { background: var(--rose); }
+
+    /* Utility Classes */
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--muted); }
+    .c-cyan { color: var(--cyan); }
+    .c-emerald { color: var(--emerald); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+    .c-violet { color: var(--violet); }
+    .small { font-size: 11px; }
+    .xs { font-size: 10px; }
+    .bold { font-weight: 700; }
+    .center { text-align: center; }
+
+    .btn-cyan { background: rgba(6, 182, 212, 0.18); border-color: rgba(6, 182, 212, 0.45); color: #67e8f9; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .btn-rose { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0891b2, #059669);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #ffffff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .b-emerald { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .b-cyan { background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.4); color: #67e8f9; }
+    .b-amber { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .b-rose { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+
+    /* Layout Shell */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo-box {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 16px; line-height: 1.2; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 10px; color: var(--muted); font-family: var(--font-mono); }
+
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .seg-group {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-group button {
+      min-height: 34px;
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      border-radius: 8px;
+    }
+    .seg-group button.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+    }
+    .seg-group button.active-live {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .status-strip {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px 8px;
+    }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 11px;
+      color: #fcd34d;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 999px;
+      background: var(--amber);
+      display: inline-block; flex-shrink: 0;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .pulse { animation: pulse 1.3s ease-in-out infinite; }
+
+    /* Main Content Container */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 14px calc(86px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #e2e8f0;
+    }
+
+    /* Responsive Grids */
+    .grid { display: grid; gap: 12px; }
+    .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .g-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .span-2 { grid-column: span 2; }
+    .stack > * + * { margin-top: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+    @media (max-width: 820px) {
+      .g-md-1 { grid-template-columns: 1fr; }
+      .span-2 { grid-column: span 1; }
+      .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .g-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .g-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .kpi-lbl { font-size: 10px; color: var(--muted); }
+    .kpi-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .kpi-unit { font-size: 9px; color: #64748b; font-family: var(--font-mono); }
+
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+
+    /* Canvas Wrapper */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .canvas-wrap.tall { height: 210px; }
+    .canvas-wrap.sq { height: 240px; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .legend-bar {
+      width: 96px; height: 10px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: linear-gradient(90deg, #0b1120, #311068, #7b1fa2, #c2185b, #ef6c00, #fdd835, #ffffcc);
+    }
+
+    /* Progress Bar */
+    .prog-track {
+      width: 100%; height: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); width: 0%; transition: width 0.1s linear; }
+
+    /* Tables */
+    .tbl-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid rgba(51, 65, 85, 0.7); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+
+    /* Warning Box */
+    .warn-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    /* PI Banner */
+    .pi-banner {
+      background: var(--card);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
+    /* Event Chips */
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 11px; color: #67e8f9;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.96);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      backdrop-filter: blur(8px);
+    }
+    .nav-grid {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px;
+      min-height: 48px;
+      padding: 5px 2px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 10px;
+      border-radius: 10px;
+    }
+    .nav-btn.active {
+      background: rgba(6, 182, 212, 0.14);
+      border-color: rgba(6, 182, 212, 0.35);
+      color: #67e8f9;
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 96px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: 92%; max-width: 440px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      font-size: 12px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #toast.show { opacity: 1; }
+    #toast.warn { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex; align-items: center; justify-content: center;
+      padding: 12px;
+    }
+    .modal-box {
+      width: 100%; max-width: 600px; max-height: 88vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .theory-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    details.log-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    details.log-card summary { list-style: none; cursor: pointer; }
+    details.log-card summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- =================================================================== -->
+  <!-- STICKY HEADER                                                       -->
+  <!-- =================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-box" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b1120" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h3l2-7 4 14 3-10 2 3h4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SoundScape Lab</h1>
+          <p>© 2026 Mr. Upul Prabhashana • UVPA Sri Lanka</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="seg-group" role="group" aria-label="Audio Mode">
+          <button id="btnModeDemo" class="active" data-i18n="modeDemo">Demo Sim</button>
+          <button id="btnModeLive" data-i18n="modeLive">Live Mic</button>
+        </div>
+        <div class="seg-group" role="group" aria-label="Language">
+          <button id="btnLangEN" class="active">EN</button>
+          <button id="btnLangSI">සිං</button>
+        </div>
+        <button id="btnOpenTheories" class="btn-amber" style="min-height:36px;padding:4px 10px;font-size:11px;" data-i18n="btnTheories">Theories ?</button>
+        <button id="btnOpenAbout" class="btn-cyan" style="min-height:36px;padding:4px 10px;font-size:11px;" data-i18n="btnAbout">About / ©</button>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <div id="statusPill" class="status-pill">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span id="statusDot" class="dot pulse"></span>
+          <span id="statusText">Demo Sim active — synthetic ecoacoustic stream</span>
+        </div>
+        <span id="storageStatus" class="badge b-emerald">OFFLINE READY</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- =================================================================== -->
+  <!-- MAIN WORKSPACE                                                      -->
+  <!-- =================================================================== -->
+  <main>
+
+    <!-- TAB 1: MONITOR -->
+    <section id="tab-monitor" class="stack">
+      <!-- Quick Metadata Strip -->
+      <div class="card between">
+        <div class="row">
+          <button id="btnPauseMonitor" class="btn-cyan" data-i18n="btnPauseMon">Pause Monitor</button>
+          <span id="monTimestamp" class="badge mono">--:--:--</span>
+          <span id="monLocBadge" class="badge b-emerald mono">6.9147, 79.8770</span>
+        </div>
+        <div class="row">
+          <label for="monWeather" class="small muted" data-i18n="lblWeather">Weather</label>
+          <select id="monWeather" style="width:auto;min-width:130px;">
+            <option value="Clear" data-i18n="wxClear">Clear</option>
+            <option value="Cloudy" data-i18n="wxCloudy">Cloudy</option>
+            <option value="Windy" data-i18n="wxWindy">Windy</option>
+            <option value="Rain" data-i18n="wxRain">Rain</option>
+            <option value="Indoor/Controlled" data-i18n="wxIndoor">Indoor/Controlled</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid g-5">
+        <div class="kpi-box">
+          <div class="kpi-lbl">L<sub>Aeq</sub></div>
+          <div id="mLAeq" class="kpi-val c-cyan">52.4</div>
+          <div class="kpi-unit">dB(A)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">L<sub>10</sub> / L<sub>50</sub> / L<sub>90</sub></div>
+          <div id="mPercentiles" class="kpi-val" style="font-size:13px;padding-top:4px;">58 / 52 / 45</div>
+          <div class="kpi-unit">dB(A)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl" data-i18n="lblCentroid">Spectral Centroid</div>
+          <div id="mCentroid" class="kpi-val c-violet">1840</div>
+          <div class="kpi-unit">Hz</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-lbl">Krause NDSI</div>
+          <div id="mNDSI" class="kpi-val c-emerald">+0.20</div>
+          <div id="mNDSILabel" class="kpi-unit" data-i18n="ndsiBalanced">Balanced</div>
+        </div>
+        <div class="kpi-box" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;">
+          <div class="kpi-lbl" data-i18n="lblSchafer">Schafer Class</div>
+          <span id="mSchaferBadge" class="badge b-emerald">Hi-Fi</span>
+          <div id="mSpread" class="kpi-unit">Δ 13.0 dB</div>
+        </div>
+      </div>
+
+      <!-- Spectrogram -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="specTitle">Scrolling Color Spectrogram</h2>
+          <div class="row xs mono muted">
+            <span>20 dB</span>
+            <div class="legend-bar"></div>
+            <span>100 dB</span>
+          </div>
+        </div>
+        <div class="canvas-wrap tall"><canvas id="spectrogramCanvas"></canvas></div>
+      </div>
+
+      <div class="grid g-2 g-md-1">
+        <!-- Waveform -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="waveTitle">Live Waveform</h2>
+            <span id="sampleRateBadge" class="xs mono c-emerald">48 kHz · Mono</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="waveformCanvas"></canvas></div>
+        </div>
+
+        <!-- 8-Band Octave Spectrum -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="octTitle">8-Band Octave Spectrum (63 Hz – 8 kHz)</h2>
+            <span id="calBadge" class="xs mono muted">dB(A) + offset</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="octaveCanvas"></canvas></div>
+        </div>
+
+        <!-- Calibration & .cal Loader -->
+        <div class="card stack">
+          <div class="between">
+            <h2 class="card-title" data-i18n="calTitle">Calibration Offset &amp; Mic Curve</h2>
+            <span class="badge b-emerald mono">AEC/AGC/NS OFF</span>
+          </div>
+          <div class="field">
+            <div class="between small">
+              <span class="muted" data-i18n="lblCalOffset">Calibration Offset (−30 to +30 dB)</span>
+              <span class="mono bold c-amber"><span id="calOffsetVal">+0.0</span> dB</span>
+            </div>
+            <input id="calSlider" class="r-amber" type="range" min="-30" max="30" step="0.5" value="0" />
+          </div>
+          <div class="between" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;">
+            <div style="min-width:0;">
+              <div class="small bold" data-i18n="lblCalFile">Optional .cal / .txt Mic File</div>
+              <div id="calFileInfo" class="xs mono muted" data-i18n="calNone">No calibration curve loaded</div>
+            </div>
+            <div class="row">
+              <label class="btn-cyan" style="display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border-radius:9px;border:1px solid rgba(6,182,212,0.45);cursor:pointer;font-size:11px;">
+                <span data-i18n="btnLoadCal">Load .cal</span>
+                <input id="calFileInput" type="file" accept=".cal,.txt" class="hidden" />
+              </label>
+              <button id="btnClearCal" class="btn-rose hidden" style="min-height:36px;padding:4px 9px;font-size:11px;">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 16-bit PCM WAV Recorder -->
+        <div class="card stack">
+          <div class="between">
+            <div>
+              <h2 class="card-title" data-i18n="recTitle">16-bit PCM WAV Recorder</h2>
+              <div class="xs muted" data-i18n="recSub">Real buffer in Live Mic · Synthetic demo stream in Demo Sim</div>
+            </div>
+            <span id="recTimer" class="mono bold" style="background:var(--bg);border:1px solid var(--border);padding:6px 10px;border-radius:9px;">00:00</span>
+          </div>
+          <div class="row">
+            <button id="btnRecToggle" class="btn-primary" style="flex:1;" data-i18n="btnStartRec">Start Recording</button>
+            <button id="btnGoSurvey" data-i18n="btnToSurvey">Survey →</button>
+          </div>
+          <div id="wavBox" class="hidden stack" style="border-top:1px solid var(--border);padding-top:10px;">
+            <div class="between">
+              <span id="wavName" class="xs mono c-emerald">recording.wav</span>
+              <button id="btnDownloadWav" class="btn-emerald" style="min-height:34px;padding:4px 10px;font-size:11px;" data-i18n="btnDownloadWav">Download WAV</button>
+            </div>
+            <audio id="wavPlayer" controls style="width:100%;height:36px;"></audio>
+            <div class="xs muted" data-i18n="wavFallback">If downloads are blocked inside an embedded viewer, open this HTML over HTTPS in Chrome.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SURVEY -->
+    <section id="tab-survey" class="hidden stack">
+      <!-- Principal Investigator / Ethics Banner -->
+      <div class="pi-banner">
+        <div>
+          <div class="xs bold c-cyan" style="text-transform:uppercase;letter-spacing:0.06em;" data-i18n="lblPI">Principal Investigator / Ethics Notice</div>
+          <div class="bold" style="font-size:13px;">Mr. Upul Prabhashana (musicologist)</div>
+          <div class="small muted">Lecturer, Department of Musicology, Faculty of Music, UVPA Sri Lanka</div>
+        </div>
+        <a href="mailto:prabhashana.u@vpa.ac.lk" class="mono small c-emerald" style="text-decoration:none;">prabhashana.u@vpa.ac.lk</a>
+      </div>
+
+      <div class="grid g-2 g-md-1">
+        <!-- Participant Profile -->
+        <div class="card stack">
+          <h2 class="card-title" data-i18n="secPart">1. Participant Profile</h2>
+          <div class="grid g-2">
+            <div class="field">
+              <label for="pId" data-i18n="lblPartId">Participant ID</label>
+              <input id="pId" type="text" value="P-001" />
+            </div>
+            <div class="field">
+              <label for="pAge" data-i18n="lblAge">Age Group</label>
+              <select id="pAge">
+                <option>Under 18</option>
+                <option>18–25</option>
+                <option selected>26–35</option>
+                <option>36–50</option>
+                <option>51–65</option>
+                <option>65+</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="between small"><span class="muted" data-i18n="lblFam">Site Familiarity</span><b id="vFam" class="mono c-cyan">3</b></div>
+              <input id="pFam" type="range" min="1" max="5" step="1" value="3" />
+            </div>
+            <div class="field">
+              <div class="between small"><span class="muted" data-i18n="lblSens">Noise Sensitivity</span><b id="vSens" class="mono c-amber">3</b></div>
+              <input id="pSens" class="r-amber" type="range" min="1" max="5" step="1" value="3" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ISO/TS 12913-3 Circumplex Plot -->
+        <div class="card stack">
+          <div class="between">
+            <h2 class="card-title" data-i18n="secCircumplex">ISO/TS 12913-3 Circumplex Plot</h2>
+            <span id="isoQuadBadge" class="badge b-emerald">Calm</span>
+          </div>
+          <div class="canvas-wrap sq"><canvas id="circumplexCanvas"></canvas></div>
+          <div class="grid g-2 center mono">
+            <div class="kpi-box"><div class="kpi-lbl" data-i18n="lblP">Pleasantness (P)</div><div id="isoPVal" class="kpi-val c-emerald">+0.45</div></div>
+            <div class="kpi-box"><div class="kpi-lbl" data-i18n="lblE">Eventfulness (E)</div><div id="isoEVal" class="kpi-val c-cyan">-0.15</div></div>
+          </div>
+        </div>
+
+        <!-- ISO/TS 12913-2 8 PAQ Sliders -->
+        <div class="card stack span-2">
+          <div class="between">
+            <h2 class="card-title" data-i18n="secPAQ">2. ISO/TS 12913-2 Perceived Affective Quality (PAQ)</h2>
+            <span class="xs muted" data-i18n="paqAnchor">1 = Strongly Disagree · 3 = Neutral · 5 = Strongly Agree</span>
+          </div>
+          <div class="grid g-4">
+            <div class="field"><div class="between small"><span data-i18n="paqPleasant">Pleasant</span><b id="v_pl" class="mono c-emerald">4</b></div><input id="iso_pl" class="r-emerald paq-sl" type="range" min="1" max="5" step="1" value="4" /></div>
+            <div class="field"><div class="between small"><span data-i18n="paqVibrant">Vibrant</span><b id="v_vi" class="mono c-emerald">3</b></div><input id="iso_vi" class="r-emerald paq-sl" type="range" min="1" max="5" step="1" value="3" /></div>
+            <div class="field"><div class="between small"><span data-i18n="paqEventful">Eventful</span><b id="v_ev" class="mono c-cyan">3</b></div><input id="iso_ev" class="paq-sl" type="range" min="1" max="5" step="1" value="3" /></div>
+            <div class="field"><div class="between small"><span data-i18n="paqChaotic">Chaotic</span><b id="v_ch" class="mono c-rose">2</b></div><input id="iso_ch" class="r-rose paq-sl" type="range" min="1" max="5" step="1" value="2" /></div>
+            <div class="field"><div class="between small"><span data-i18n="paqAnnoying">Annoying</span><b id="v_an" class="mono c-rose">2</b></div><input id="iso_an" class="r-rose paq-sl" type="range" min="1" max="5" step="1" value="2" /></div>
+            <div class="field"><div class="between small"><span data-i18n="paqMonotonous">Monotonous</span><b id="v_mo" class="mono c-amber">2</b></div><input id="iso_mo" class="r-amber paq-sl" type="range" min="1" max="5" step="1" value="2" /></div>
+            <div class="field"><div class="between small"><span data-i18n="paqUneventful">Uneventful</span><b id="v_un" class="mono c-amber">3</b></div><input id="iso_un" class="r-amber paq-sl" type="range" min="1" max="5" step="1" value="3" /></div>
+            <div class="field"><div class="between small"><span data-i18n="paqCalm">Calm</span><b id="v_ca" class="mono c-emerald">4</b></div><input id="iso_ca" class="r-emerald paq-sl" type="range" min="1" max="5" step="1" value="4" /></div>
+          </div>
+        </div>
+
+        <!-- Schafer Taxonomy & Sound Sources -->
+        <div class="card stack">
+          <h2 class="card-title" data-i18n="secSchafer">3. R. Murray Schafer Taxonomy &amp; Sources</h2>
+          <div class="row">
+            <label class="badge" style="cursor:pointer;"><input id="srcBio" type="checkbox" checked /> <span data-i18n="srcBio">Biophony</span></label>
+            <label class="badge" style="cursor:pointer;"><input id="srcGeo" type="checkbox" checked /> <span data-i18n="srcGeo">Geophony</span></label>
+            <label class="badge" style="cursor:pointer;"><input id="srcAnthro" type="checkbox" /> <span data-i18n="srcAnthro">Anthrophony</span></label>
+          </div>
+          <div class="field"><label for="txtKeynote" data-i18n="lblKeynote">Keynote Sounds (Background)</label><input id="txtKeynote" type="text" placeholder="e.g., Wind in trees, distant traffic" /></div>
+          <div class="field"><label for="txtSignal" data-i18n="lblSignal">Signals (Foreground Alerts)</label><input id="txtSignal" type="text" placeholder="e.g., Bird call, bus horn" /></div>
+          <div class="field"><label for="txtSoundmark" data-i18n="lblSoundmark">Soundmarks (Place-Defining)</label><input id="txtSoundmark" type="text" placeholder="e.g., Temple bell, water fountain" /></div>
+        </div>
+
+        <!-- Event Logger, Field Notes & Photo -->
+        <div class="card stack">
+          <h2 class="card-title" data-i18n="secEvents">4. Quick Event Logger &amp; Field Notes</h2>
+          <div class="grid g-3">
+            <button class="ev-btn" data-ev="evBirds" data-i18n="evBirds">Birds</button>
+            <button class="ev-btn" data-ev="evTraffic" data-i18n="evTraffic">Traffic</button>
+            <button class="ev-btn" data-ev="evSpeech" data-i18n="evSpeech">Speech</button>
+            <button class="ev-btn" data-ev="evWindRain" data-i18n="evWindRain">Wind/Rain</button>
+            <button class="ev-btn" data-ev="evConst" data-i18n="evConst">Construction</button>
+            <button class="ev-btn" data-ev="evMusic" data-i18n="evMusic">Music/Chanting</button>
+          </div>
+          <div class="row">
+            <input id="customEventInput" type="text" placeholder="Custom event tag..." style="flex:1;" />
+            <button id="btnAddCustomEv" class="btn-cyan" data-i18n="btnAddTag">Add Tag</button>
+          </div>
+          <textarea id="fieldNotes" placeholder="Qualitative field observations &amp; timestamped events..."></textarea>
+
+          <div class="between" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;">
+            <div>
+              <div class="small bold" data-i18n="lblPhoto">Site Photo (Auto-compressed ~400px JPEG)</div>
+              <div class="xs muted" data-i18n="lblPhotoSub">Stored safely offline in session record</div>
+            </div>
+            <label class="btn-cyan" style="display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border-radius:9px;border:1px solid rgba(6,182,212,0.45);cursor:pointer;font-size:11px;">
+              <span data-i18n="btnAddPhoto">Add Photo</span>
+              <input id="photoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div id="photoPreviewWrap" class="hidden row">
+            <img id="photoPreview" alt="Site preview" style="width:120px;height:80px;object-fit:cover;border-radius:9px;border:1px solid var(--border);" />
+            <button id="btnRemovePhoto" class="btn-rose" data-i18n="btnRemove">Remove</button>
+          </div>
+
+          <button id="btnSaveSession" class="btn-primary" style="width:100%;min-height:46px;font-size:13px;" data-i18n="btnSaveSession">Save Full Session to Logs</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACOUSTICS -->
+    <section id="tab-acoustics" class="hidden stack">
+      <div class="grid g-2 g-md-1">
+        <!-- Room Geometry & Theory -->
+        <div class="card stack">
+          <div class="between">
+            <h2 class="card-title" data-i18n="secRoom">Room Geometry &amp; Materials</h2>
+            <span class="badge b-cyan mono">c = <span id="acSpeedC">348.6</span> m/s</span>
+          </div>
+          <div class="grid g-4">
+            <div class="field"><label for="roomL">L (m)</label><input id="roomL" type="number" step="0.5" min="1" value="8.0" /></div>
+            <div class="field"><label for="roomW">W (m)</label><input id="roomW" type="number" step="0.5" min="1" value="6.0" /></div>
+            <div class="field"><label for="roomH">H (m)</label><input id="roomH" type="number" step="0.2" min="1" value="3.2" /></div>
+            <div class="field"><label for="roomDist">d (m)</label><input id="roomDist" type="number" step="0.5" min="0.5" value="2.5" /></div>
+          </div>
+          <div class="field">
+            <label for="matPreset" data-i18n="lblMaterial">Surface Material Preset</label>
+            <select id="matPreset">
+              <option value="0.05" data-i18n="matTile">Concrete / Tile (α = 0.05)</option>
+              <option value="0.14" selected data-i18n="matPlaster">Plaster / Classroom (α = 0.14)</option>
+              <option value="0.22" data-i18n="matWood">Wood Hall (α = 0.22)</option>
+              <option value="0.45" data-i18n="matStudio">Treated Studio (α = 0.45)</option>
+              <option value="0.95" data-i18n="matOpen">Open Field (α = 0.95)</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="between small"><span class="muted" data-i18n="lblAlpha">Avg. Absorption Coefficient ᾱ</span><b id="valAlpha" class="mono c-cyan">0.14</b></div>
+            <input id="alphaSlider" type="range" min="0.03" max="0.95" step="0.01" value="0.14" />
+          </div>
+          <div class="grid g-3 mono center">
+            <div class="kpi-box"><div class="kpi-lbl">V (m³)</div><div id="thV" class="kpi-val" style="font-size:15px;">153.6</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">S (m²)</div><div id="thS" class="kpi-val" style="font-size:15px;">185.6</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Sabine RT<sub>60</sub></div><div id="thSab" class="kpi-val c-cyan" style="font-size:15px;">0.95 s</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Eyring RT<sub>60</sub></div><div id="thEyr" class="kpi-val c-emerald" style="font-size:15px;">0.88 s</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Schroeder f<sub>s</sub></div><div id="thFs" class="kpi-val c-amber" style="font-size:15px;">157 Hz</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Critical D<sub>c</sub></div><div id="thDc" class="kpi-val c-violet" style="font-size:15px;">0.72 m</div></div>
+          </div>
+        </div>
+
+        <!-- Exponential Sine Sweep Panel -->
+        <div class="card stack">
+          <h2 class="card-title" data-i18n="secESS">Exponential Sine Sweep (ESS) &amp; RIR</h2>
+          <div class="grid g-3">
+            <div class="field">
+              <label for="essStart" data-i18n="lblStartF">Start Freq</label>
+              <select id="essStart"><option value="100" selected>100 Hz</option><option value="200">200 Hz</option></select>
+            </div>
+            <div class="field">
+              <label for="essEnd" data-i18n="lblEndF">End Freq</label>
+              <select id="essEnd"><option value="8000">8000 Hz</option><option value="12000" selected>12000 Hz</option><option value="18000">18000 Hz</option></select>
+            </div>
+            <div class="field">
+              <label for="essDur" data-i18n="lblDur">Duration</label>
+              <select id="essDur"><option value="2">2 s</option><option value="3" selected>3 s</option><option value="5">5 s</option></select>
+            </div>
+          </div>
+          <label class="badge" style="cursor:pointer;width:fit-content;">
+            <input id="essAudible" type="checkbox" />
+            <span data-i18n="lblAudible">Audible Sweep Output in Demo Sim</span>
+          </label>
+          <div class="warn-box" data-i18n="essWarn">
+            Avoid Bluetooth speakers (compression &amp; latency corrupt phase/RIR). Use wired speakers in quiet rooms with AEC/AGC/NS disabled.
+          </div>
+          <div id="essProgWrap" class="hidden stack" style="gap:4px;">
+            <div class="between xs mono c-cyan"><span id="essProgLbl">Synthesizing...</span><span id="essProgPct">0%</span></div>
+            <div class="prog-track"><div id="essProgFill" class="prog-fill"></div></div>
+          </div>
+          <div class="row">
+            <button id="btnRunESS" class="btn-primary" style="flex:1;" data-i18n="btnRunESS">Run Sine Sweep &amp; Calculate RIR</button>
+            <button id="btnSaveRIR" class="btn-emerald" data-i18n="btnSaveRIR">Save RIR Snapshot</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIR KPI Strip -->
+      <div class="grid g-4">
+        <div class="kpi-box"><div class="kpi-lbl">Measured T<sub>20</sub> / RT<sub>60</sub></div><div id="rT20" class="kpi-val c-emerald">-- s</div></div>
+        <div class="kpi-box"><div class="kpi-lbl">EDT / T<sub>30</sub></div><div id="rEdtT30" class="kpi-val c-cyan" style="font-size:15px;">-- / -- s</div></div>
+        <div class="kpi-box"><div class="kpi-lbl">C<sub>50</sub> / C<sub>80</sub> / D<sub>50</sub></div><div id="rClarity" class="kpi-val c-amber" style="font-size:13px;padding-top:4px;">-- / -- / --</div></div>
+        <div class="kpi-box" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;">
+          <div class="kpi-lbl" data-i18n="lblDev">Theory vs Measured</div>
+          <span id="rDevBadge" class="badge b-cyan mono">--%</span>
+        </div>
+      </div>
+
+      <!-- RIR Canvases -->
+      <div class="grid g-2 g-md-1">
+        <div class="card stack">
+          <div class="between">
+            <h2 class="card-title" data-i18n="lblReflect">Reflectogram (0–150 ms · Haas Zone 0–50 ms)</h2>
+            <span class="badge b-amber">Haas 0–50 ms</span>
+          </div>
+          <div class="canvas-wrap tall"><canvas id="rirCanvas"></canvas></div>
+        </div>
+        <div class="card stack">
+          <div class="between">
+            <h2 class="card-title" data-i18n="lblEDC">Schroeder Energy Decay Curve (EDC)</h2>
+            <span class="xs mono c-emerald">T20 Fit (-5 to -25 dB)</span>
+          </div>
+          <div class="canvas-wrap tall"><canvas id="edcCanvas"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Early Reflections Table -->
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:8px;" data-i18n="lblPeaks">Detected Early Reflection Peaks</h2>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="thDelay">Delay Δt (ms)</th>
+                <th data-i18n="thLevel">Rel. Level (dB)</th>
+                <th data-i18n="thDist">Est. Path d = c×Δt (m)</th>
+              </tr>
+            </thead>
+            <tbody id="rirPeaksBody"><tr><td colspan="4" class="center muted">—</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MEASURE -->
+    <section id="tab-measure" class="hidden stack">
+      <div class="card stack">
+        <div class="between">
+          <h2 class="card-title" data-i18n="secSite">Site &amp; Environmental Measurement Sheet</h2>
+          <button id="btnFetchGPS" class="btn-cyan" data-i18n="btnFetchGPS">Fetch GPS</button>
+        </div>
+        <div class="grid g-4">
+          <div class="field span-2"><label for="siteName" data-i18n="lblSiteName">Site Name</label><input id="siteName" type="text" value="Cinnamon Gardens Park" /></div>
+          <div class="field"><label for="siteCode" data-i18n="lblSiteCode">Site Code</label><input id="siteCode" type="text" value="CG-01" /></div>
+          <div class="field"><label for="envTemp" data-i18n="lblTemp">Temp (°C)</label><input id="envTemp" type="number" step="0.5" value="28.5" /></div>
+          <div class="field"><label for="siteLat" data-i18n="lblLat">GPS Latitude</label><input id="siteLat" type="text" value="6.9147" /></div>
+          <div class="field"><label for="siteLon" data-i18n="lblLon">GPS Longitude</label><input id="siteLon" type="text" value="79.8770" /></div>
+          <div class="field"><label for="envHum" data-i18n="lblHum">Humidity (%)</label><input id="envHum" type="number" value="74" /></div>
+          <div class="field"><label for="envWind" data-i18n="lblWind">Wind (m/s)</label><input id="envWind" type="number" step="0.1" value="1.2" /></div>
+        </div>
+        <div class="between" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;">
+          <div class="row" style="flex:1;">
+            <span class="mono bold c-cyan">c = <span id="physSpeedC">348.6</span> m/s</span>
+            <label for="refSLM" class="small muted" data-i18n="lblRefSLM">Ref. SLM dB(A):</label>
+            <input id="refSLM" type="number" step="0.1" value="55.0" style="width:92px;" />
+          </div>
+          <button id="btnApplySLM" class="btn-amber" data-i18n="btnApplySLM">Apply Calibration Offset</button>
+        </div>
+      </div>
+
+      <div class="grid g-2 g-md-1">
+        <!-- Inverse Square Law -->
+        <div class="card stack">
+          <h2 class="card-title" data-i18n="secISL">Inverse Square Law Calculator</h2>
+          <div class="xs mono muted">L₂ = L₁ − 20·log₁₀(r₂ / r₁)</div>
+          <div class="grid g-3">
+            <div class="field"><label for="islL1">L₁ (dB)</label><input id="islL1" type="number" value="80" /></div>
+            <div class="field"><label for="islR1">r₁ (m)</label><input id="islR1" type="number" value="2" min="0.1" step="0.5" /></div>
+            <div class="field"><label for="islR2">r₂ (m)</label><input id="islR2" type="number" value="10" min="0.1" step="0.5" /></div>
+          </div>
+          <div class="grid g-2 mono center">
+            <div class="kpi-box"><div class="kpi-lbl">Target L₂</div><div id="islL2" class="kpi-val c-cyan">66.0 dB</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Attenuation ΔL</div><div id="islDrop" class="kpi-val c-rose">-14.0 dB</div></div>
+          </div>
+          <div class="prog-track"><div id="islBar" class="prog-fill" style="width:82%;"></div></div>
+        </div>
+
+        <!-- Wavelength & Room Axial Modes -->
+        <div class="card stack">
+          <h2 class="card-title" data-i18n="secModes">Wavelength &amp; Room Axial Modes</h2>
+          <div class="grid g-2">
+            <div class="field"><label for="waveF" data-i18n="lblFreq">Frequency f (Hz)</label><input id="waveF" type="number" value="250" min="20" max="20000" /></div>
+            <div class="kpi-box">
+              <div class="kpi-lbl">λ = c / f</div>
+              <div id="waveLambda" class="kpi-val c-emerald" style="font-size:15px;">1.39 m</div>
+              <div id="waveFrac" class="kpi-unit">λ/4: 0.35m · λ/2: 0.70m</div>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th data-i18n="thAxis">Axis</th><th>f₁ (n=1)</th><th>f₂ (n=2)</th><th>f₃ (n=3)</th></tr></thead>
+              <tbody id="modesBody">
+                <tr><td>L</td><td id="mL1">--</td><td id="mL2">--</td><td id="mL3">--</td></tr>
+                <tr><td>W</td><td id="mW1">--</td><td id="mW2">--</td><td id="mW3">--</td></tr>
+                <tr><td>H</td><td id="mH1">--</td><td id="mH2">--</td><td id="mH3">--</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LOGS -->
+    <section id="tab-logs" class="hidden stack">
+      <div class="grid g-4">
+        <div class="kpi-box"><div class="kpi-lbl" data-i18n="cntTotal">Total Sessions</div><div id="logCnt" class="kpi-val">0</div></div>
+        <div class="kpi-box"><div class="kpi-lbl" data-i18n="avgLAeq">Avg L<sub>Aeq</sub></div><div id="logAvgL" class="kpi-val c-cyan">--</div></div>
+        <div class="kpi-box"><div class="kpi-lbl" data-i18n="avgP">Avg Pleasantness (P)</div><div id="logAvgP" class="kpi-val c-emerald">--</div></div>
+        <div class="kpi-box"><div class="kpi-lbl" data-i18n="avgRT">Avg RT<sub>60</sub></div><div id="logAvgRT" class="kpi-val c-amber">--</div></div>
+      </div>
+
+      <div class="card stack">
+        <div class="grid g-4">
+          <button id="btnExportCSV" class="btn-emerald" data-i18n="btnCSV">Export CSV (RFC-4180)</button>
+          <button id="btnExportJSON" class="btn-cyan" data-i18n="btnJSON">Export JSON</button>
+          <button id="btnCopyModal" data-i18n="btnCopy">Copy CSV / JSON</button>
+          <button id="btnClearLogs" class="btn-rose" data-i18n="btnClear">Clear All Logs</button>
+        </div>
+        <div class="xs muted" data-i18n="exportNote">Exports include UTF-8 BOM (for Sinhala in Excel), standardized English headers, copyright_owner, institution, and survey_language ("en" / "si").</div>
+      </div>
+
+      <div id="logsContainer"></div>
+    </section>
+
+    <!-- PERSISTENT FOOTER -->
+    <footer class="app-footer stack" style="gap:8px;">
+      <div class="bold" style="font-size:12px;">© 2026 Mr. Upul Prabhashana (musicologist). <span data-i18n="allRights">All Rights Reserved.</span></div>
+      <div class="small muted">Lecturer, Department of Musicology, Faculty of Music, UVPA Sri Lanka</div>
+      <div class="row" style="justify-content:center;">
+        <a href="mailto:prabhashana.u@vpa.ac.lk" class="badge b-emerald mono" style="text-decoration:none;padding:6px 12px;">prabhashana.u@vpa.ac.lk</a>
+        <button id="btnCopyEmailFooter" style="min-height:34px;padding:4px 10px;font-size:11px;" data-i18n="btnCopyEmail">Copy Email</button>
+        <button id="btnFooterTheories" style="min-height:34px;padding:4px 10px;font-size:11px;" data-i18n="btnTheories">Theories ?</button>
+        <button id="btnFooterAbout" class="btn-cyan" style="min-height:34px;padding:4px 10px;font-size:11px;" data-i18n="btnAbout">About / ©</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="nav-grid">
+      <button class="nav-btn active" data-tab="monitor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        <span data-i18n="tabMonitor">Monitor</span>
+      </button>
+      <button class="nav-btn" data-tab="survey">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+        <span data-i18n="tabSurvey">Survey</span>
+      </button>
+      <button class="nav-btn" data-tab="acoustics">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span data-i18n="tabAcoustics">Acoustics</span>
+      </button>
+      <button class="nav-btn" data-tab="measure">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg>
+        <span data-i18n="tabMeasure">Measure</span>
+      </button>
+      <button class="nav-btn" data-tab="logs">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <span data-i18n="tabLogs">Logs</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL 1: THEORIES REFERENCE -->
+  <div id="theoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong data-i18n="thModalTitle">Scientific Theories &amp; Formulas</strong>
+        <button id="btnCloseTheories" style="min-height:34px;padding:4px 10px;font-size:11px;" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="theory-card">
+          <div class="bold c-emerald" data-i18n="th1T">1. R. Murray Schafer — Soundscape Ecology</div>
+          <p class="muted" data-i18n="th1B">Keynote sounds form continuous background; Signals are foreground alerts; Soundmarks uniquely define a place. Hi-Fi soundscapes have high SNR and dynamic spread; Lo-Fi suffer from masking.</p>
+        </div>
+        <div class="theory-card">
+          <div class="bold c-cyan" data-i18n="th2T">2. Bernie Krause — Ecoacoustics &amp; NDSI</div>
+          <p class="muted" data-i18n="th2B">Classifies Geophony, Biophony (2–8 kHz), and Anthrophony (1–2 kHz).</p>
+          <div class="mono small c-amber">NDSI = (Biophony − Anthrophony) / (Biophony + Anthrophony) ∈ [−1, +1]</div>
+        </div>
+        <div class="theory-card">
+          <div class="bold c-violet" data-i18n="th3T">3. ISO/TS 12913-2 &amp; 12913-3 Circumplex</div>
+          <div class="mono xs c-cyan">P = [(pl − an) + cos45°(ca − ch) + cos45°(vi − mo)] / [4(1 + √2)]</div>
+          <div class="mono xs c-cyan">E = [(ev − un) + cos45°(ch − ca) + cos45°(vi − mo)] / [4(1 + √2)]</div>
+        </div>
+        <div class="theory-card">
+          <div class="bold c-amber" data-i18n="th4T">4. Room Acoustics &amp; Haas Effect</div>
+          <div class="mono xs">Sabine: RT60 = 0.161·V / (S·ᾱ) · Eyring: RT60 = 0.161·V / (−S·ln(1−ᾱ))</div>
+          <div class="mono xs">Schroeder: fs = 2000·√(RT60/V) · Critical Dist: Dc = 0.057·√(V/RT60)</div>
+          <p class="muted" style="margin:4px 0 0;" data-i18n="th4B">Haas Effect (0–50 ms): early reflections fuse with direct sound. Clarity: C50 (speech), C80 (music), D50 (%).</p>
+        </div>
+        <div class="theory-card">
+          <div class="bold c-rose" data-i18n="th5T">5. Fundamental Physics</div>
+          <div class="mono xs">c = 331.3 + 0.606·T (°C) · λ = c / f · L₂ = L₁ − 20·log₁₀(r₂ / r₁)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ABOUT & COPYRIGHT -->
+  <div id="aboutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong data-i18n="abModalTitle">About &amp; Copyright</strong>
+        <button id="btnCloseAbout" style="min-height:34px;padding:4px 10px;font-size:11px;" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div class="modal-body stack">
+        <div class="theory-card" style="border-color:rgba(6,182,212,0.45);">
+          <div class="xs bold c-cyan" style="text-transform:uppercase;" data-i18n="lblPI">Principal Investigator</div>
+          <div style="font-size:15px;font-weight:700;margin-top:2px;">Mr. Upul Prabhashana (musicologist)</div>
+          <div>Lecturer, Department of Musicology</div>
+          <div>Faculty of Music</div>
+          <div class="bold">UVPA Sri Lanka</div>
+          <div class="row" style="margin-top:8px;">
+            <a href="mailto:prabhashana.u@vpa.ac.lk" class="mono small c-emerald" style="text-decoration:none;">prabhashana.u@vpa.ac.lk</a>
+            <button id="btnCopyEmailModal" style="min-height:30px;padding:3px 9px;font-size:10px;" data-i18n="btnCopyEmail">Copy Email</button>
+          </div>
+        </div>
+        <div class="theory-card">
+          <div class="bold c-amber">© 2026 Mr. Upul Prabhashana (musicologist). <span data-i18n="allRights">All Rights Reserved.</span></div>
+          <p class="muted small" data-i18n="ipNote">Developed for academic soundscape and acoustics research, fieldwork data collection, and education. Please cite the author in any publication.</p>
+        </div>
+        <div class="theory-card stack">
+          <div class="bold c-emerald" data-i18n="lblCite">Citations</div>
+          <div class="field">
+            <label class="xs">APA 7th</label>
+            <textarea id="citeAPA" readonly rows="3" class="mono xs">Prabhashana, U. (2026). SoundScape Lab — Scientific Soundscape &amp; Acoustics Workbench [Web application]. Department of Musicology, Faculty of Music, UVPA Sri Lanka. prabhashana.u@vpa.ac.lk</textarea>
+            <button id="btnCopyAPA" class="btn-cyan" style="margin-top:6px;width:100%;" data-i18n="btnCopyAPA">Copy APA Citation</button>
+          </div>
+          <div class="field">
+            <label class="xs">Plain</label>
+            <textarea id="citePlain" readonly rows="2" class="mono xs">SoundScape Lab (2026) — Mr. Upul Prabhashana (musicologist), Lecturer, Department of Musicology, Faculty of Music, UVPA Sri Lanka (prabhashana.u@vpa.ac.lk).</textarea>
+            <button id="btnCopyPlain" style="margin-top:6px;width:100%;" data-i18n="btnCopyPlain">Copy Plain Citation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: COPY CSV / JSON FALLBACK -->
+  <div id="copyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong data-i18n="cpModalTitle">Copy CSV / JSON Data</strong>
+        <button id="btnCloseCopy" style="min-height:34px;padding:4px 10px;font-size:11px;" data-i18n="btnClose">Close ✕</button>
+      </div>
+      <div class="modal-body stack">
+        <div class="row">
+          <button id="btnFillCSV" class="btn-emerald">CSV</button>
+          <button id="btnFillJSON" class="btn-cyan">JSON</button>
+        </div>
+        <textarea id="copyDataArea" readonly rows="10" class="mono xs"></textarea>
+        <button id="btnDoCopyData" class="btn-primary" style="width:100%;" data-i18n="btnCopyClip">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- ZERO-DEPENDENCY APPLICATION SCRIPT                                  -->
+  <!-- =================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Safe Storage (In-Memory Fallback for Sandboxed WebViews) ----------
+      const MEM_STORE = {};
+      function safeGet(key, fallback) {
+        try {
+          const v = window.localStorage ? window.localStorage.getItem(key) : null;
+          return v !== null ? v : (Object.prototype.hasOwnProperty.call(MEM_STORE, key) ? MEM_STORE[key] : fallback);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(MEM_STORE, key) ? MEM_STORE[key] : fallback;
+        }
+      }
+      function safeSet(key, val) {
+        MEM_STORE[key] = val;
+        try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
+      }
+      function safeRemove(key) {
+        delete MEM_STORE[key];
+        try { if (window.localStorage) window.localStorage.removeItem(key); } catch (e) {}
+      }
+
+      // ---------- Math Guards ----------
+      function num(v, fb) { const n = Number(v); return Number.isFinite(n) ? n : fb; }
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, num(v, lo))); }
+      function safeLog10(v) { return Math.log(Math.max(1e-12, num(v, 1e-12))) / Math.LN10; }
+
+      // ---------- Bilingual Dictionary ----------
+      const I18N = {
+        en: {
+          modeDemo: 'Demo Sim', modeLive: 'Live Mic', btnTheories: 'Theories ?', btnAbout: 'About / ©',
+          bannerDemo: 'Demo Sim active — synthetic ecoacoustic stream',
+          bannerLive: 'Live Mic active — raw audio (AEC/AGC/NS off)',
+          bannerDenied: 'Microphone unavailable or blocked — reverted to Demo Sim',
+          tabMonitor: 'Monitor', tabSurvey: 'Survey', tabAcoustics: 'Acoustics', tabMeasure: 'Measure', tabLogs: 'Logs',
+          btnPauseMon: 'Pause Monitor', btnResumeMon: 'Resume Monitor',
+          lblWeather: 'Weather', wxClear: 'Clear', wxCloudy: 'Cloudy', wxWindy: 'Windy', wxRain: 'Rain', wxIndoor: 'Indoor/Controlled',
+          lblCentroid: 'Spectral Centroid', ndsiBalanced: 'Balanced', ndsiBio: 'Biophony', ndsiAnthro: 'Anthrophony',
+          lblSchafer: 'Schafer Class', specTitle: 'Scrolling Color Spectrogram', waveTitle: 'Live Waveform',
+          octTitle: '8-Band Octave Spectrum (63 Hz – 8 kHz)', calTitle: 'Calibration Offset & Mic Curve',
+          lblCalOffset: 'Calibration Offset (−30 to +30 dB)', lblCalFile: 'Optional .cal / .txt Mic File',
+          calNone: 'No calibration curve loaded', btnLoadCal: 'Load .cal',
+          recTitle: '16-bit PCM WAV Recorder', recSub: 'Real buffer in Live Mic · Synthetic demo stream in Demo Sim',
+          btnStartRec: 'Start Recording', btnStopRec: 'Stop Recording', btnToSurvey: 'Survey →', btnDownloadWav: 'Download WAV',
+          wavFallback: 'If downloads are blocked inside an embedded viewer, open this HTML over HTTPS in Chrome.',
+          lblPI: 'Principal Investigator / Ethics Notice', secPart: '1. Participant Profile',
+          lblPartId: 'Participant ID', lblAge: 'Age Group', lblFam: 'Site Familiarity', lblSens: 'Noise Sensitivity',
+          secCircumplex: 'ISO/TS 12913-3 Circumplex Plot', lblP: 'Pleasantness (P)', lblE: 'Eventfulness (E)',
+          secPAQ: '2. ISO/TS 12913-2 Perceived Affective Quality (PAQ)',
+          paqAnchor: '1 = Strongly Disagree · 3 = Neutral · 5 = Strongly Agree',
+          paqPleasant: 'Pleasant', paqVibrant: 'Vibrant', paqEventful: 'Eventful', paqChaotic: 'Chaotic',
+          paqAnnoying: 'Annoying', paqMonotonous: 'Monotonous', paqUneventful: 'Uneventful', paqCalm: 'Calm',
+          qVibrant: 'Vibrant', qCalm: 'Calm', qChaotic: 'Chaotic', qMonotonous: 'Monotonous',
+          secSchafer: '3. R. Murray Schafer Taxonomy & Sources', srcBio: 'Biophony', srcGeo: 'Geophony', srcAnthro: 'Anthrophony',
+          lblKeynote: 'Keynote Sounds (Background)', lblSignal: 'Signals (Foreground Alerts)', lblSoundmark: 'Soundmarks (Place-Defining)',
+          secEvents: '4. Quick Event Logger & Field Notes', evBirds: 'Birds', evTraffic: 'Traffic', evSpeech: 'Speech',
+          evWindRain: 'Wind/Rain', evConst: 'Construction', evMusic: 'Music/Chanting', btnAddTag: 'Add Tag',
+          lblPhoto: 'Site Photo (Auto-compressed ~400px JPEG)', lblPhotoSub: 'Stored safely offline in session record',
+          btnAddPhoto: 'Add Photo', btnRemove: 'Remove', btnSaveSession: 'Save Full Session to Logs',
+          secRoom: 'Room Geometry & Materials', lblMaterial: 'Surface Material Preset', lblAlpha: 'Avg. Absorption Coefficient ᾱ',
+          matTile: 'Concrete / Tile (α = 0.05)', matPlaster: 'Plaster / Classroom (α = 0.14)',
+          matWood: 'Wood Hall (α = 0.22)', matStudio: 'Treated Studio (α = 0.45)', matOpen: 'Open Field (α = 0.95)',
+          secESS: 'Exponential Sine Sweep (ESS) & RIR', lblStartF: 'Start Freq', lblEndF: 'End Freq', lblDur: 'Duration',
+          lblAudible: 'Audible Sweep Output in Demo Sim',
+          essWarn: 'Avoid Bluetooth speakers (compression & latency corrupt phase/RIR). Use wired speakers in quiet rooms with AEC/AGC/NS disabled.',
+          btnRunESS: 'Run Sine Sweep & Calculate RIR', btnSaveRIR: 'Save RIR Snapshot',
+          lblDev: 'Theory vs Measured', lblReflect: 'Reflectogram (0–150 ms · Haas Zone 0–50 ms)',
+          lblEDC: 'Schroeder Energy Decay Curve (EDC)', lblPeaks: 'Detected Early Reflection Peaks',
+          thDelay: 'Delay Δt (ms)', thLevel: 'Rel. Level (dB)', thDist: 'Est. Path d = c×Δt (m)',
+          secSite: 'Site & Environmental Measurement Sheet', btnFetchGPS: 'Fetch GPS',
+          lblSiteName: 'Site Name', lblSiteCode: 'Site Code', lblTemp: 'Temp (°C)',
+          lblLat: 'GPS Latitude', lblLon: 'GPS Longitude', lblHum: 'Humidity (%)', lblWind: 'Wind (m/s)',
+          lblRefSLM: 'Ref. SLM dB(A):', btnApplySLM: 'Apply Calibration Offset',
+          secISL: 'Inverse Square Law Calculator', secModes: 'Wavelength & Room Axial Modes',
+          lblFreq: 'Frequency f (Hz)', thAxis: 'Axis',
+          cntTotal: 'Total Sessions', avgLAeq: 'Avg LAeq', avgP: 'Avg Pleasantness (P)', avgRT: 'Avg RT60',
+          btnCSV: 'Export CSV (RFC-4180)', btnJSON: 'Export JSON', btnCopy: 'Copy CSV / JSON',
+          btnClear: 'Clear All Logs', btnClearConfirm: 'Confirm Clear?',
+          exportNote: 'Exports include UTF-8 BOM (for Sinhala in Excel), standardized English headers, copyright_owner, institution, and survey_language ("en" / "si").',
+          allRights: 'All Rights Reserved.', btnCopyEmail: 'Copy Email', btnClose: 'Close ✕',
+          thModalTitle: 'Scientific Theories & Formulas', abModalTitle: 'About & Copyright',
+          cpModalTitle: 'Copy CSV / JSON Data', btnCopyClip: 'Copy to Clipboard',
+          lblCite: 'Citations', btnCopyAPA: 'Copy APA Citation', btnCopyPlain: 'Copy Plain Citation',
+          ipNote: 'Developed for academic soundscape and acoustics research, fieldwork data collection, and education. Please cite the author in any publication.',
+          th1T: '1. R. Murray Schafer — Soundscape Ecology',
+          th1B: 'Keynote sounds form continuous background; Signals are foreground alerts; Soundmarks uniquely define a place. Hi-Fi soundscapes have high SNR and dynamic spread; Lo-Fi suffer from masking.',
+          th2T: '2. Bernie Krause — Ecoacoustics & NDSI',
+          th2B: 'Classifies Geophony, Biophony (2–8 kHz), and Anthrophony (1–2 kHz).',
+          th3T: '3. ISO/TS 12913-2 & 12913-3 Circumplex',
+          th4T: '4. Room Acoustics & Haas Effect',
+          th4B: 'Haas Effect (0–50 ms): early reflections fuse with direct sound. Clarity: C50 (speech), C80 (music), D50 (%).',
+          th5T: '5. Fundamental Physics'
+        },
+        si: {
+          modeDemo: 'Demo Sim', modeLive: 'සජීවී Mic', btnTheories: 'න්‍යායන් ?', btnAbout: 'පිළිබඳව / ©',
+          bannerDemo: 'Demo Sim සක්‍රියයි — කෘත්‍රිම පාරිසරික ශබ්ද ප්‍රවාහය',
+          bannerLive: 'සජීවී Mic සක්‍රියයි — Raw ශ්‍රව්‍ය (AEC/AGC/NS අක්‍රියයි)',
+          bannerDenied: 'මයික්‍රෆෝනයට ප්‍රවේශය නැත — Demo Sim වෙත මාරු විය',
+          tabMonitor: 'නිරීක්ෂණය', tabSurvey: 'සමීක්ෂණය', tabAcoustics: 'ධ්වනි විද්‍යාව', tabMeasure: 'මිනුම්', tabLogs: 'වාර්තා',
+          btnPauseMon: 'නවතන්න', btnResumeMon: 'නැවත අරඹන්න',
+          lblWeather: 'කාලගුණය', wxClear: 'පැහැදිලි', wxCloudy: 'වලාකුළු', wxWindy: 'සුළං', wxRain: 'වැසි', wxIndoor: 'ගෘහස්ථ/පාලිත',
+          lblCentroid: 'වර්ණාවලි කේන්ද්‍රය', ndsiBalanced: 'සමතුලිත', ndsiBio: 'ජෛව ශබ්ද', ndsiAnthro: 'මිනිස්/යාන්ත්‍රික',
+          lblSchafer: 'Schafer වර්ගය', specTitle: 'Spectrogram (කාලය vs සංඛ්‍යාතය)', waveTitle: 'සජීවී තරංග ආකෘතිය (Waveform)',
+          octTitle: '8-Band අෂ්ටක වර්ණාවලිය (63 Hz – 8 kHz)', calTitle: 'ක්‍රමාංකන Offset සහ Mic වක්‍රය',
+          lblCalOffset: 'ක්‍රමාංකන Offset (−30 සිට +30 dB)', lblCalFile: 'විකල්ප .cal / .txt Mic ගොනුව',
+          calNone: 'ක්‍රමාංකන ගොනුවක් නැත', btnLoadCal: '.cal දමන්න',
+          recTitle: '16-bit PCM WAV පටිගත කිරීම', recSub: 'Live Mic හි සජීවී ශ්‍රව්‍ය · Demo Sim හි කෘත්‍රිම ශ්‍රව්‍ය',
+          btnStartRec: 'පටිගත කරන්න', btnStopRec: 'නවත්වන්න', btnToSurvey: 'සමීක්ෂණය →', btnDownloadWav: 'WAV බාගන්න',
+          wavFallback: 'Embedded viewer එකක බාගත කිරීම අවහිර වී ඇත්නම් Chrome හරහා HTTPS මඟින් විවෘත කරන්න.',
+          lblPI: 'ප්‍රධාන පර්යේෂක / ආචාර ධර්ම දැන්වීම', secPart: '1. සහභාගිවන්නාගේ විස්තර',
+          lblPartId: 'සහභාගිවන්නාගේ ID', lblAge: 'වයස් කාණ්ඩය', lblFam: 'ස්ථානය පිළිබඳ හුරුපුරුදුකම', lblSens: 'ශබ්ද සංවේදීතාව',
+          secCircumplex: 'ISO/TS 12913-3 Circumplex ප්‍රස්තාරය', lblP: 'ප්‍රසන්නතාව (P)', lblE: 'සිදුවීම් බහුලතාව (E)',
+          secPAQ: '2. ISO/TS 12913-2 සංජානන ගුණාත්මකභාවය (PAQ)',
+          paqAnchor: '1 = තරයේ එකඟ නොවෙමි · 3 = මධ්‍යස්ථ · 5 = තරයේ එකඟ වෙමි',
+          paqPleasant: 'ප්‍රසන්න (Pleasant)', paqVibrant: 'උද්යෝගිමත් (Vibrant)', paqEventful: 'සිදුවීම් බහුල (Eventful)', paqChaotic: 'කලබලකාරී (Chaotic)',
+          paqAnnoying: 'අප්‍රසන්න (Annoying)', paqMonotonous: 'ඒකාකාරී (Monotonous)', paqUneventful: 'සිදුවීම් අඩු (Uneventful)', paqCalm: 'ශාන්ත (Calm)',
+          qVibrant: 'උද්යෝගිමත් (Vibrant)', qCalm: 'ශාන්ත (Calm)', qChaotic: 'කලබලකාරී (Chaotic)', qMonotonous: 'ඒකාකාරී (Monotonous)',
+          secSchafer: '3. R. Murray Schafer වර්ගීකරණය සහ ප්‍රභව', srcBio: 'ජෛව (Biophony)', srcGeo: 'භූ (Geophony)', srcAnthro: 'මිනිස් (Anthrophony)',
+          lblKeynote: 'පසුබිම් ශබ්ද (Keynote Sounds)', lblSignal: 'අවධානය දිනන ශබ්ද (Signals)', lblSoundmark: 'අනන්‍ය ශබ්ද (Soundmarks)',
+          secEvents: '4. ඉක්මන් සිදුවීම් ලොගය සහ ක්ෂේත්‍ර සටහන්', evBirds: 'කුරුල්ලන්', evTraffic: 'රථවාහන', evSpeech: 'කතාබහ',
+          evWindRain: 'සුළඟ/වැස්ස', evConst: 'ඉදිකිරීම්', evMusic: 'සංගීතය/පිරිත්', btnAddTag: 'ටැග් කරන්න',
+          lblPhoto: 'ස්ථානයේ ඡායාරූපය (~400px JPEG)', lblPhotoSub: 'Offline ගබඩා වන කුඩා පිටපත',
+          btnAddPhoto: 'ඡායාරූපයක්', btnRemove: 'ඉවත් කරන්න', btnSaveSession: 'සම්පූර්ණ සැසිය වාර්තා වෙත සුරකින්න',
+          secRoom: 'කාමරයේ මිනුම් සහ ද්‍රව්‍ය', lblMaterial: 'පෘෂ්ඨ ද්‍රව්‍ය පෙරසැකසුම', lblAlpha: 'සාමාන්‍ය අවශෝෂණ සංගුණකය ᾱ',
+          matTile: 'කොන්ක්‍රීට් / ටයිල් (α = 0.05)', matPlaster: 'බදාම / පන්තිකාමරය (α = 0.14)',
+          matWood: 'ලී ශාලාව (α = 0.22)', matStudio: 'ස්ටුඩියෝව (α = 0.45)', matOpen: 'විවෘත භූමිය (α = 0.95)',
+          secESS: 'Exponential Sine Sweep (ESS) සහ RIR', lblStartF: 'ආරම්භ Hz', lblEndF: 'අවසාන Hz', lblDur: 'කාලය',
+          lblAudible: 'Demo Sim හිදී Sweep ශබ්දය ඇසෙන්නට සලස්වන්න',
+          essWarn: 'Bluetooth speaker භාවිත නොකරන්න. නිහඬ කාමරවල AEC/AGC/NS අක්‍රිය කර රැහැන්ගත speaker භාවිත කරන්න.',
+          btnRunESS: 'Sine Sweep ධාවනය කර RIR ගණනය කරන්න', btnSaveRIR: 'RIR සටහන සුරකින්න',
+          lblDev: 'න්‍යාය vs මිනුම', lblReflect: 'පරාවර්තන ප්‍රස්තාරය (0–150 ms · Haas 0–50 ms)',
+          lblEDC: 'Schroeder ශක්ති ක්ෂය වීම (EDC)', lblPeaks: 'හඳුනාගත් මුල් පරාවර්තන (Early Reflections)',
+          thDelay: 'ප්‍රමාදය Δt (ms)', thLevel: 'මට්ටම (dB)', thDist: 'දුර d = c×Δt (m)',
+          secSite: 'ස්ථානය සහ පාරිසරික මිනුම් පත්‍රිකාව', btnFetchGPS: 'GPS ලබාගන්න',
+          lblSiteName: 'ස්ථානයේ නම', lblSiteCode: 'ස්ථාන කේතය', lblTemp: 'උෂ්ණත්වය (°C)',
+          lblLat: 'GPS අක්ෂාංශ', lblLon: 'GPS දේශාංශ', lblHum: 'ආර්ද්‍රතාව (%)', lblWind: 'සුළඟ (m/s)',
+          lblRefSLM: 'යොමු SLM dB(A):', btnApplySLM: 'Calibration Offset යොදන්න',
+          secISL: 'ප්‍රතිලෝම වර්ග නියමය (Inverse Square Law)', secModes: 'තරංග ආයාමය සහ අක්ෂීය මාදිලි',
+          lblFreq: 'සංඛ්‍යාතය f (Hz)', thAxis: 'අක්ෂය',
+          cntTotal: 'මුළු සැසි', avgLAeq: 'සාමාන්‍ය LAeq', avgP: 'සාමාන්‍ය P', avgRT: 'සාමාන්‍ය RT60',
+          btnCSV: 'CSV බාගන්න (RFC-4180)', btnJSON: 'JSON බාගන්න', btnCopy: 'CSV / JSON Copy',
+          btnClear: 'සියල්ල මකන්න', btnClearConfirm: 'තහවුරු කරන්න?',
+          exportNote: 'Excel හි සිංහල පෙනීම සඳහා UTF-8 BOM සහිත ඉංග්‍රීසි headers, copyright_owner, institution සහ survey_language ("en" / "si") ඇතුළත් වේ.',
+          allRights: 'සියලුම හිමිකම් ඇවිරිණි.', btnCopyEmail: 'Email පිටපත් කරන්න', btnClose: 'වසන්න ✕',
+          thModalTitle: 'විද්‍යාත්මක න්‍යායන් සහ සූත්‍ර', abModalTitle: 'පිළිබඳව සහ ප්‍රකාශන හිමිකම',
+          cpModalTitle: 'CSV / JSON දත්ත පිටපත් කරන්න', btnCopyClip: 'Clipboard වෙත Copy කරන්න',
+          lblCite: 'උපුටා දැක්වීම්', btnCopyAPA: 'APA උපුටා දැක්වීම Copy කරන්න', btnCopyPlain: 'සරල උපුටා දැක්වීම Copy කරන්න',
+          ipNote: 'අධ්‍යයන හා පර්යේෂණ කටයුතු, ක්ෂේත්‍ර දත්ත එකතු කිරීම සහ අධ්‍යාපනික අරමුණු සඳහා නිර්මාණය කර ඇත. ප්‍රකාශනවලදී කර්තෘගේ නම උපුටා දක්වන්න.',
+          th1T: '1. R. Murray Schafer — ශබ්ද පරිසර විද්‍යාව',
+          th1B: 'Keynote (පසුබිම්), Signals (අවධානය දිනන), Soundmarks (ස්ථානයට අනන්‍ය). Hi-Fi පරිසර පැහැදිලි වන අතර Lo-Fi පරිසරවල ශබ්ද වැසී යයි.',
+          th2T: '2. Bernie Krause — පාරිසරික ධ්වනි සහ NDSI',
+          th2B: 'Geophony, Biophony (2–8 kHz), සහ Anthrophony (1–2 kHz) වර්ගීකරණය කරයි.',
+          th3T: '3. ISO/TS 12913-2 සහ 12913-3 Circumplex',
+          th4T: '4. කාමර ධ්වනි විද්‍යාව සහ Haas ආචරණය',
+          th4B: 'Haas ආචරණය (0–50 ms): මුල් පරාවර්තන මුල් ශබ්දය සමඟ එක් වේ. C50 (කතාබහ), C80 (සංගීතය), D50 (%).',
+          th5T: '5. මූලික භෞතික විද්‍යාව'
+        }
+      };
+
+      // ---------- Application State ----------
+      const LOGS_KEY = 'ssl_v5_logs';
+      const STATE = {
+        lang: safeGet('ssl_v5_lang', 'en'),
+        activeTab: 'monitor',
+        audioMode: 'demo',
+        paused: false,
+        calOffset: num(safeGet('ssl_v5_cal', '0'), 0),
+        calCurve: null,
+        audioCtx: null, micStream: null, analyser: null, scriptNode: null,
+        dbHist: [], leqSum: 0, leqCnt: 0,
+        laeq: 52.4, l10: 58, l50: 52, l90: 45, centroid: 1840, ndsi: 0.2, schafer: 'Hi-Fi',
+        isRec: false, recStart: 0, recTimer: null, recChunks: [],
+        lastWavBlob: null, lastWavUrl: null, lastWavName: 'recording.wav',
+        sessionStart: Date.now(), photoData: null,
+        isoP: 0.45, isoE: -0.15, isoQuad: 'Calm',
+        speedC: 348.6, sabine: 0.95, eyring: 0.88, lastRIR: null,
+        logs: [], clearArmed: false,
+        simPhase: 0, tick: 0
+      };
+
+      function tr(k) { return (I18N[STATE.lang] && I18N[STATE.lang][k]) || I18N.en[k] || k; }
+      function $(id) { return document.getElementById(id); }
+
+      let toastTimer = null;
+      function showToast(msg, isWarn) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = isWarn ? 'show warn' : 'show';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = ''; }, 2800);
+      }
+
+      function copyText(text, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(okMsg || 'Copied to clipboard');
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast(okMsg || 'Copied to clipboard')).catch(() => showToast('Select text manually to copy', true));
+          } else {
+            showToast('Select text manually to copy', true);
+          }
+        } catch (e) {
+          showToast('Select text manually to copy', true);
+        }
+      }
+
+      // ---------- Canvas Sizing Helpers ----------
+      function resizeCanvas(id) {
+        const c = $(id);
+        if (!c || !c.parentElement) return null;
+        const r = c.parentElement.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        c.width = Math.floor(r.width * dpr);
+        c.height = Math.floor(r.height * dpr);
+        const ctx = c.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c._w = r.width;
+        c._h = r.height;
+        return c;
+      }
+
+      let specBuf = null, specBufCtx = null;
+      function resizeAll() {
+        const s = resizeCanvas('spectrogramCanvas');
+        resizeCanvas('waveformCanvas');
+        resizeCanvas('octaveCanvas');
+        resizeCanvas('circumplexCanvas');
+        resizeCanvas('rirCanvas');
+        resizeCanvas('edcCanvas');
+        if (s && s._w > 0 && specBufCtx) {
+          specBuf.width = Math.max(200, Math.floor(s._w));
+          specBuf.height = Math.max(120, Math.floor(s._h));
+          specBufCtx.fillStyle = '#0b1120';
+          specBufCtx.fillRect(0, 0, specBuf.width, specBuf.height);
+        }
+        if (STATE.activeTab === 'survey') drawCircumplex();
+        if (STATE.activeTab === 'acoustics' && STATE.lastRIR) {
+          drawRIR(STATE.lastRIR);
+          drawEDC(STATE.lastRIR);
+        }
+      }
+
+      // ---------- Language Switching ----------
+      function setLanguage(lang) {
+        STATE.lang = lang === 'si' ? 'si' : 'en';
+        safeSet('ssl_v5_lang', STATE.lang);
+        document.documentElement.lang = STATE.lang;
+        $('btnLangEN').classList.toggle('active', STATE.lang === 'en');
+        $('btnLangSI').classList.toggle('active', STATE.lang === 'si');
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (I18N[STATE.lang][k]) el.textContent = I18N[STATE.lang][k];
+        });
+        $('statusText').textContent = STATE.audioMode === 'live' ? tr('bannerLive') : tr('bannerDemo');
+        $('btnRecToggle').textContent = STATE.isRec ? tr('btnStopRec') : tr('btnStartRec');
+        $('btnPauseMonitor').textContent = STATE.paused ? tr('btnResumeMon') : tr('btnPauseMon');
+        updateISO();
+        renderLogs();
+      }
+
+      // ---------- Tab Navigation ----------
+      function switchTab(tab) {
+        STATE.activeTab = tab;
+        ['monitor', 'survey', 'acoustics', 'measure', 'logs'].forEach((id) => {
+          const sec = $('tab-' + id);
+          if (sec) sec.classList.toggle('hidden', id !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        setTimeout(() => {
+          resizeAll();
+          if (tab === 'logs') renderLogs();
+        }, 30);
+      }
+
+      // ---------- Audio Mode (Demo Sim / Live Mic) ----------
+      async function setAudioMode(mode) {
+        const bDemo = $('btnModeDemo'), bLive = $('btnModeLive');
+        const pill = $('statusPill'), dot = $('statusDot'), txt = $('statusText');
+        if (mode === 'live') {
+          try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('No mediaDevices');
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) throw new Error('No AudioContext');
+            if (!STATE.audioCtx) STATE.audioCtx = new AC();
+            if (STATE.audioCtx.state === 'suspended') await STATE.audioCtx.resume();
+            if (STATE.micStream) STATE.micStream.getTracks().forEach((t) => t.stop());
+
+            const stream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }
+            });
+            STATE.micStream = stream;
+            const src = STATE.audioCtx.createMediaStreamSource(stream);
+            STATE.analyser = STATE.audioCtx.createAnalyser();
+            STATE.analyser.fftSize = 2048;
+            STATE.analyser.smoothingTimeConstant = 0.65;
+            src.connect(STATE.analyser);
+
+            STATE.scriptNode = STATE.audioCtx.createScriptProcessor(4096, 1, 1);
+            src.connect(STATE.scriptNode);
+            STATE.scriptNode.connect(STATE.audioCtx.destination);
+            STATE.scriptNode.onaudioprocess = (ev) => {
+              if (STATE.isRec && STATE.audioMode === 'live') {
+                STATE.recChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+              }
+            };
+
+            STATE.audioMode = 'live';
+            bDemo.className = '';
+            bLive.className = 'active-live';
+            pill.style.color = '#6ee7b7';
+            dot.style.background = '#10b981';
+            txt.textContent = tr('bannerLive');
+            $('sampleRateBadge').textContent = Math.round(num(STATE.audioCtx.sampleRate, 48000) / 1000) + ' kHz · Mono';
+            STATE.dbHist = []; STATE.leqSum = 0; STATE.leqCnt = 0;
+          } catch (err) {
+            showToast(tr('bannerDenied'), true);
+            setAudioMode('demo');
+          }
+        } else {
+          if (STATE.micStream) {
+            try { STATE.micStream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+            STATE.micStream = null;
+          }
+          STATE.audioMode = 'demo';
+          bDemo.className = 'active';
+          bLive.className = '';
+          pill.style.color = '#fcd34d';
+          dot.style.background = '#f59e0b';
+          txt.textContent = tr('bannerDemo');
+        }
+      }
+
+      // ---------- .cal File Loader ----------
+      function getCalGain(fHz) {
+        if (!STATE.calCurve || !STATE.calCurve.points.length) return 0;
+        const pts = STATE.calCurve.points;
+        if (fHz <= pts[0].f) return pts[0].db;
+        if (fHz >= pts[pts.length - 1].f) return pts[pts.length - 1].db;
+        for (let i = 0; i < pts.length - 1; i++) {
+          if (fHz >= pts[i].f && fHz <= pts[i + 1].f) {
+            const ratio = (fHz - pts[i].f) / Math.max(1e-6, pts[i + 1].f - pts[i].f);
+            return pts[i].db + ratio * (pts[i + 1].db - pts[i].db);
+          }
+        }
+        return 0;
+      }
+
+      function handleCalFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const rd = new FileReader();
+        rd.onload = (e) => {
+          const lines = String(e.target.result || '').split(/\r?\n/);
+          const pts = [];
+          lines.forEach((line) => {
+            const s = line.trim();
+            if (!s || s.startsWith('*') || s.startsWith('#') || s.startsWith('"')) return;
+            const m = s.match(/^([0-9]+(?:\.[0-9]+)?)\s*[,\s]\s*(-?[0-9]+(?:\.[0-9]+)?)/);
+            if (m) {
+              const f = parseFloat(m[1]), db = parseFloat(m[2]);
+              if (Number.isFinite(f) && Number.isFinite(db)) pts.push({ f, db });
+            }
+          });
+          if (pts.length >= 2) {
+            pts.sort((a, b) => a.f - b.f);
+            STATE.calCurve = { name: file.name, points: pts };
+            $('calFileInfo').textContent = file.name + ' (' + pts.length + ' pts)';
+            $('calBadge').textContent = 'CAL: ' + file.name;
+            $('btnClearCal').classList.remove('hidden');
+            showToast('Loaded ' + file.name);
+          } else {
+            showToast('Could not parse .cal file', true);
+          }
+        };
+        rd.readAsText(file);
+      }
+
+      // ---------- Real-time DSP Frame & Visualizers ----------
+      const OCT_BANDS = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
+      const OCT_LABELS = ['63', '125', '250', '500', '1k', '2k', '4k', '8k'];
+
+      function inferno(v) {
+        const n = clamp(v / 255, 0, 1);
+        if (n < 0.14) return '#0b1120';
+        if (n < 0.35) { const t = (n - 0.14) / 0.21; return 'rgb(' + Math.round(11 + t * 52) + ',' + Math.round(17 + t * 10) + ',' + Math.round(32 + t * 90) + ')'; }
+        if (n < 0.58) { const t = (n - 0.35) / 0.23; return 'rgb(' + Math.round(63 + t * 130) + ',' + Math.round(27 + t * 12) + ',' + Math.round(122 - t * 26) + ')'; }
+        if (n < 0.80) { const t = (n - 0.58) / 0.22; return 'rgb(' + Math.round(193 + t * 50) + ',' + Math.round(39 + t * 95) + ',' + Math.round(96 - t * 75) + ')'; }
+        const t = (n - 0.80) / 0.20;
+        return 'rgb(' + Math.round(243 + t * 12) + ',' + Math.round(134 + t * 115) + ',' + Math.round(21 + t * 160) + ')';
+      }
+
+      function computeFrame() {
+        const bins = 96;
+        const freq = new Uint8Array(bins);
+        const wave = new Float32Array(bins);
+        const octDb = new Float32Array(8);
+        let db = 50, anthroE = 0, bioE = 0, wF = 0, totM = 1e-6;
+
+        if (STATE.audioMode === 'live' && STATE.analyser && STATE.audioCtx) {
+          const rawF = new Uint8Array(STATE.analyser.frequencyBinCount);
+          const rawT = new Float32Array(STATE.analyser.fftSize);
+          STATE.analyser.getByteFrequencyData(rawF);
+          STATE.analyser.getFloatTimeDomainData(rawT);
+          let sq = 0;
+          for (let i = 0; i < rawT.length; i++) sq += rawT[i] * rawT[i];
+          db = clamp(20 * safeLog10(Math.sqrt(sq / Math.max(1, rawT.length)) + 1e-6) + 94 + STATE.calOffset, 20, 120);
+          const nyq = Math.max(4000, num(STATE.audioCtx.sampleRate, 48000) / 2);
+          const binHz = nyq / Math.max(1, rawF.length);
+          const bSum = new Float32Array(8), bCnt = new Uint16Array(8);
+          for (let i = 1; i < rawF.length; i++) {
+            const fHz = i * binHz, m = rawF[i];
+            if (fHz >= 1000 && fHz <= 2000) anthroE += m * m;
+            if (fHz >= 2000 && fHz <= 8000) bioE += m * m;
+            wF += fHz * m; totM += m;
+            for (let b = 0; b < 8; b++) {
+              if (fHz >= OCT_BANDS[b] / Math.SQRT2 && fHz < OCT_BANDS[b] * Math.SQRT2) { bSum[b] += m; bCnt[b]++; }
+            }
+          }
+          for (let b = 0; b < 8; b++) {
+            const avg = bSum[b] / Math.max(1, bCnt[b]);
+            octDb[b] = clamp(20 + (avg / 255) * 72 + STATE.calOffset - getCalGain(OCT_BANDS[b]), 20, 110);
+          }
+          for (let i = 0; i < bins; i++) {
+            const fi = Math.min(rawF.length - 1, Math.floor((i / bins) * (10000 / nyq) * rawF.length));
+            freq[i] = rawF[fi];
+            wave[i] = rawT[Math.min(rawT.length - 1, Math.floor((i / bins) * rawT.length))];
+          }
+        } else {
+          STATE.simPhase += 0.045;
+          const birdOn = Math.sin(STATE.simPhase * 0.35) > 0.3;
+          const trafficOn = Math.sin(STATE.simPhase * 0.16) > 0.55;
+          const chirp = Math.floor(32 + 20 * Math.sin(STATE.simPhase * 2.0));
+          let sum = 0;
+          for (let i = 0; i < bins; i++) {
+            const fHz = (i / bins) * 10000;
+            let v = (trafficOn ? 140 : 68) / (1 + i * 0.13) + Math.random() * 18;
+            if (birdOn && Math.abs(i - chirp) < 4) v += 130 * Math.exp(-Math.pow(i - chirp, 2) / 4);
+            freq[i] = clamp(v, 0, 255);
+            if (fHz >= 1000 && fHz <= 2000) anthroE += freq[i] * freq[i];
+            if (fHz >= 2000 && fHz <= 8000) bioE += freq[i] * freq[i];
+            wF += fHz * freq[i]; totM += freq[i]; sum += freq[i];
+            wave[i] = (Math.sin(STATE.simPhase * 3 + i * 0.3) * (trafficOn ? 0.25 : 0.12) + (Math.random() - 0.5) * 0.11);
+          }
+          for (let b = 0; b < 8; b++) {
+            const idx = Math.min(bins - 1, Math.floor((OCT_BANDS[b] / 10000) * bins));
+            octDb[b] = clamp(28 + (freq[idx] / 255) * 62 + STATE.calOffset - getCalGain(OCT_BANDS[b]), 20, 105);
+          }
+          db = clamp(40 + (sum / bins / 255) * 42 + STATE.calOffset, 28, 98);
+        }
+
+        STATE.dbHist.push(db);
+        if (STATE.dbHist.length > 220) STATE.dbHist.shift();
+        STATE.leqSum += Math.pow(10, db / 10);
+        STATE.leqCnt++;
+        STATE.laeq = 10 * safeLog10(STATE.leqSum / Math.max(1, STATE.leqCnt));
+        const sorted = STATE.dbHist.slice().sort((a, b) => a - b);
+        STATE.l90 = sorted[Math.floor(sorted.length * 0.1)] || db;
+        STATE.l50 = sorted[Math.floor(sorted.length * 0.5)] || db;
+        STATE.l10 = sorted[Math.floor(sorted.length * 0.9)] || db;
+        STATE.centroid = Math.round(wF / Math.max(1e-6, totM));
+        STATE.ndsi = (bioE - anthroE) / Math.max(1e-6, bioE + anthroE);
+        const spread = STATE.l10 - STATE.l90;
+        STATE.schafer = (STATE.l90 < 52 && spread >= 6) ? 'Hi-Fi' : (STATE.l90 > 60 || spread < 3) ? 'Lo-Fi' : 'Balanced';
+        return { freq, wave, octDb, spread };
+      }
+
+      function animLoop() {
+        try {
+          if (!STATE.paused) {
+            const frame = computeFrame();
+            STATE.tick++;
+            if (STATE.tick % 8 === 0) {
+              $('monTimestamp').textContent = new Date().toTimeString().slice(0, 8);
+              $('mLAeq').textContent = STATE.laeq.toFixed(1);
+              $('mPercentiles').textContent = Math.round(STATE.l10) + ' / ' + Math.round(STATE.l50) + ' / ' + Math.round(STATE.l90);
+              $('mCentroid').textContent = STATE.centroid;
+              $('mNDSI').textContent = (STATE.ndsi >= 0 ? '+' : '') + STATE.ndsi.toFixed(2);
+              $('mNDSILabel').textContent = STATE.ndsi >= 0.15 ? tr('ndsiBio') : (STATE.ndsi <= -0.15 ? tr('ndsiAnthro') : tr('ndsiBalanced'));
+              const sb = $('mSchaferBadge');
+              sb.textContent = STATE.schafer;
+              sb.className = STATE.schafer === 'Hi-Fi' ? 'badge b-emerald' : (STATE.schafer === 'Lo-Fi' ? 'badge b-rose' : 'badge b-amber');
+              $('mSpread').textContent = 'Δ ' + frame.spread.toFixed(1) + ' dB';
+            }
+
+            if (STATE.activeTab === 'monitor') {
+              // Spectrogram
+              const sc = $('spectrogramCanvas');
+              if (sc && sc._w > 0 && specBufCtx) {
+                specBufCtx.drawImage(specBuf, -2, 0);
+                const bh = specBuf.height / frame.freq.length;
+                for (let i = 0; i < frame.freq.length; i++) {
+                  specBufCtx.fillStyle = inferno(frame.freq[i]);
+                  specBufCtx.fillRect(specBuf.width - 2, specBuf.height - (i + 1) * bh, 2, Math.ceil(bh) + 1);
+                }
+                const sctx = sc.getContext('2d');
+                sctx.drawImage(specBuf, 0, 0, sc._w, sc._h);
+                sctx.fillStyle = 'rgba(241,245,249,0.85)';
+                sctx.font = '10px ui-monospace, monospace';
+                sctx.fillText('10 kHz', 6, 13);
+                sctx.fillText('5 kHz', 6, sc._h * 0.5);
+                sctx.fillText('0 Hz', 6, sc._h - 6);
+              }
+              // Waveform
+              const wc = $('waveformCanvas');
+              if (wc && wc._w > 0) {
+                const ctx = wc.getContext('2d'), w = wc._w, h = wc._h;
+                ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+                ctx.strokeStyle = '#10b981'; ctx.lineWidth = 1.8; ctx.beginPath();
+                for (let i = 0; i < frame.wave.length; i++) {
+                  const x = (i / (frame.wave.length - 1)) * w;
+                  const y = h / 2 + frame.wave[i] * (h * 0.45);
+                  if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              }
+              // Octave Bars
+              const oc = $('octaveCanvas');
+              if (oc && oc._w > 0) {
+                const ctx = oc.getContext('2d'), w = oc._w, h = oc._h, pad = 14, colW = (w - pad * 2) / 8;
+                ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, w, h);
+                for (let b = 0; b < 8; b++) {
+                  const norm = clamp((frame.octDb[b] - 20) / 80, 0, 1);
+                  const bh = norm * (h - 38), x = pad + b * colW + 4, bw = Math.max(8, colW - 8), y = h - 20 - bh;
+                  ctx.fillStyle = b < 5 ? '#06b6d4' : '#10b981';
+                  ctx.fillRect(x, y, bw, bh);
+                  ctx.fillStyle = '#e2e8f0'; ctx.font = '9px ui-monospace, monospace'; ctx.textAlign = 'center';
+                  ctx.fillText(Math.round(frame.octDb[b]), x + bw / 2, Math.max(11, y - 4));
+                  ctx.fillStyle = '#94a3b8'; ctx.fillText(OCT_LABELS[b], x + bw / 2, h - 6);
+                }
+                ctx.textAlign = 'left';
+              }
+            }
+          }
+        } catch (e) {}
+        requestAnimationFrame(animLoop);
+      }
+
+      // ---------- 16-bit PCM WAV Encoder ----------
+      function encodeWAV(samples, sr) {
+        const buf = new ArrayBuffer(44 + samples.length * 2);
+        const v = new DataView(buf);
+        function ws(o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+        ws(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        ws(36, 'data'); v.setUint32(40, samples.length * 2, true);
+        let o = 44;
+        for (let i = 0; i < samples.length; i++, o += 2) {
+          const s = clamp(samples[i], -1, 1);
+          v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        }
+        return new Blob([v], { type: 'audio/wav' });
+      }
+
+      function toggleRecording() {
+        const btn = $('btnRecToggle');
+        if (!STATE.isRec) {
+          STATE.isRec = true; STATE.recChunks = []; STATE.recStart = Date.now();
+          btn.textContent = tr('btnStopRec');
+          btn.className = 'btn-rose';
+          STATE.recTimer = setInterval(() => {
+            const sec = Math.floor((Date.now() - STATE.recStart) / 1000);
+            $('recTimer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+          }, 250);
+        } else {
+          STATE.isRec = false; clearInterval(STATE.recTimer);
+          btn.textContent = tr('btnStartRec');
+          btn.className = 'btn-primary';
+          const dur = Math.max(1, Math.min(8, (Date.now() - STATE.recStart) / 1000));
+          const sr = (STATE.audioCtx && STATE.audioCtx.sampleRate) ? STATE.audioCtx.sampleRate : 44100;
+          let samples;
+          if (STATE.audioMode === 'live' && STATE.recChunks.length) {
+            const total = STATE.recChunks.reduce((a, b) => a + b.length, 0);
+            samples = new Float32Array(total);
+            let off = 0;
+            STATE.recChunks.forEach((ch) => { samples.set(ch, off); off += ch.length; });
+          } else {
+            const len = Math.floor(dur * sr);
+            samples = new Float32Array(len);
+            for (let i = 0; i < len; i++) {
+              const tm = i / sr;
+              const chirp = Math.sin(tm * 2.1) > 0.78 ? Math.sin(2 * Math.PI * (2900 + 600 * Math.sin(tm * 16)) * tm) * 0.08 : 0;
+              samples[i] = (Math.random() * 2 - 1) * 0.015 + chirp;
+            }
+          }
+          try {
+            STATE.lastWavBlob = encodeWAV(samples, sr);
+            if (STATE.lastWavUrl) try { URL.revokeObjectURL(STATE.lastWavUrl); } catch (e) {}
+            STATE.lastWavUrl = URL.createObjectURL(STATE.lastWavBlob);
+            STATE.lastWavName = 'soundscape_' + Date.now() + '.wav';
+            $('wavName').textContent = STATE.lastWavName;
+            $('wavPlayer').src = STATE.lastWavUrl;
+            $('wavBox').classList.remove('hidden');
+            showToast('WAV ready (' + dur.toFixed(1) + 's)');
+          } catch (e) {
+            showToast('Audio preview unavailable in this browser', true);
+          }
+        }
+      }
+
+      // ---------- File Download / Share Helper ----------
+      async function saveBlob(blob, filename, mime) {
+        try {
+          if (navigator.canShare && typeof File !== 'undefined') {
+            const file = new File([blob], filename, { type: mime });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: filename });
+              return;
+            }
+          }
+        } catch (e) {}
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = filename;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+          showToast('Saved ' + filename);
+        } catch (e) {
+          showToast('Download blocked — use Copy CSV / JSON', true);
+        }
+      }
+
+      // ---------- TAB 2: ISO 12913-3 Circumplex ----------
+      function updateISO() {
+        const keys = ['pl', 'vi', 'ev', 'ch', 'an', 'mo', 'un', 'ca'];
+        const v = {};
+        keys.forEach((k) => {
+          v[k] = num($('iso_' + k).value, 3);
+          $('v_' + k).textContent = v[k];
+        });
+        const c45 = Math.SQRT1_2;
+        const norm = 4 * (1 + Math.SQRT2);
+        const P = ((v.pl - v.an) + c45 * (v.ca - v.ch) + c45 * (v.vi - v.mo)) / norm;
+        const E = ((v.ev - v.un) + c45 * (v.ch - v.ca) + c45 * (v.vi - v.mo)) / norm;
+        STATE.isoP = Number(P.toFixed(2));
+        STATE.isoE = Number(E.toFixed(2));
+        STATE.isoQuad = (P >= 0 && E >= 0) ? 'Vibrant' : (P >= 0 && E < 0) ? 'Calm' : (P < 0 && E >= 0) ? 'Chaotic' : 'Monotonous';
+
+        $('isoPVal').textContent = (STATE.isoP >= 0 ? '+' : '') + STATE.isoP.toFixed(2);
+        $('isoEVal').textContent = (STATE.isoE >= 0 ? '+' : '') + STATE.isoE.toFixed(2);
+        const b = $('isoQuadBadge');
+        b.textContent = tr('q' + STATE.isoQuad);
+        b.className = (STATE.isoQuad === 'Calm' || STATE.isoQuad === 'Vibrant') ? 'badge b-emerald' : 'badge b-rose';
+        drawCircumplex();
+      }
+
+      function drawCircumplex() {
+        const c = $('circumplexCanvas');
+        if (!c || !c._w) return;
+        const ctx = c.getContext('2d'), w = c._w, h = c._h, cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.36;
+        ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+        [0.5, 1].forEach((f) => { ctx.beginPath(); ctx.arc(cx, cy, r * f, 0, Math.PI * 2); ctx.stroke(); });
+        ctx.beginPath(); ctx.moveTo(cx - r - 10, cy); ctx.lineTo(cx + r + 10, cy); ctx.moveTo(cx, cy - r - 10); ctx.lineTo(cx, cy + r + 10); ctx.stroke();
+        ctx.setLineDash([3, 3]);
+        const d = r * Math.SQRT1_2;
+        ctx.beginPath(); ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d); ctx.moveTo(cx - d, cy + d); ctx.lineTo(cx + d, cy - d); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#10b981'; ctx.fillText(tr('qVibrant'), cx + r * 0.65, cy - r * 0.56);
+        ctx.fillStyle = '#06b6d4'; ctx.fillText(tr('qCalm'), cx + r * 0.65, cy + r * 0.64);
+        ctx.fillStyle = '#f43f5e'; ctx.fillText(tr('qChaotic'), cx - r * 0.65, cy - r * 0.56);
+        ctx.fillStyle = '#f59e0b'; ctx.fillText(tr('qMonotonous'), cx - r * 0.65, cy + r * 0.64);
+
+        const px = cx + clamp(STATE.isoP, -1, 1) * r;
+        const py = cy - clamp(STATE.isoE, -1, 1) * r;
+        ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fillStyle = 'rgba(6,182,212,0.28)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#06b6d4'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.textAlign = 'left';
+      }
+
+      // ---------- TAB 3: Radix-2 FFT & Room Acoustics ----------
+      function fft(re, im, invert) {
+        const n = re.length;
+        for (let i = 1, j = 0; i < n; i++) {
+          let bit = n >> 1;
+          for (; j & bit; bit >>= 1) j ^= bit;
+          j ^= bit;
+          if (i < j) { const tr = re[i]; re[i] = re[j]; re[j] = tr; const ti = im[i]; im[i] = im[j]; im[j] = ti; }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+          const ang = (2 * Math.PI / len) * (invert ? 1 : -1);
+          const wlr = Math.cos(ang), wli = Math.sin(ang);
+          for (let i = 0; i < n; i += len) {
+            let wr = 1, wi = 0;
+            for (let j = 0; j < len / 2; j++) {
+              const ur = re[i + j], ui = im[i + j];
+              const vr = re[i + j + len / 2] * wr - im[i + j + len / 2] * wi;
+              const vi = re[i + j + len / 2] * wi + im[i + j + len / 2] * wr;
+              re[i + j] = ur + vr; im[i + j] = ui + vi;
+              re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi;
+              const nw = wr * wlr - wi * wli; wi = wr * wli + wi * wlr; wr = nw;
+            }
+          }
+        }
+        if (invert) { for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; } }
+      }
+
+      function updateRoomTheory() {
+        const L = Math.max(1, num($('roomL').value, 8));
+        const W = Math.max(1, num($('roomW').value, 6));
+        const H = Math.max(1, num($('roomH').value, 3.2));
+        const a = clamp($('alphaSlider').value, 0.03, 0.95);
+        const T = num($('envTemp').value, 28.5);
+        const c = 331.3 + 0.606 * T;
+        const V = L * W * H;
+        const S = 2 * (L * W + L * H + W * H);
+        const sab = (0.161 * V) / Math.max(0.01, S * a);
+        const eyr = (0.161 * V) / Math.max(0.01, -S * Math.log(Math.max(0.01, 1 - a)));
+        const fs = 2000 * Math.sqrt(Math.max(0.01, sab / V));
+        const dc = 0.057 * Math.sqrt(Math.max(0.01, V / sab));
+
+        STATE.speedC = c; STATE.sabine = sab; STATE.eyring = eyr;
+        $('valAlpha').textContent = a.toFixed(2);
+        $('acSpeedC').textContent = c.toFixed(1);
+        $('physSpeedC').textContent = c.toFixed(1);
+        $('thV').textContent = V.toFixed(1);
+        $('thS').textContent = S.toFixed(1);
+        $('thSab').textContent = sab.toFixed(2) + ' s';
+        $('thEyr').textContent = eyr.toFixed(2) + ' s';
+        $('thFs').textContent = Math.round(fs) + ' Hz';
+        $('thDc').textContent = dc.toFixed(2) + ' m';
+        calcPhysics();
+      }
+
+      function synthRIR() {
+        const sr = 8000;
+        const L = Math.max(1, num($('roomL').value, 8));
+        const W = Math.max(1, num($('roomW').value, 6));
+        const H = Math.max(1, num($('roomH').value, 3.2));
+        const rt = clamp(STATE.eyring * (0.92 + Math.random() * 0.16), 0.15, 4.0);
+        const len = Math.floor(Math.max(0.7, rt * 1.15) * sr);
+        const ir = new Float32Array(len);
+        ir[0] = 1.0;
+        const tau = rt / 6.9077;
+        for (let i = 1; i < len; i++) {
+          ir[i] = (Math.random() * 2 - 1) * 0.22 * Math.exp(-(i / sr) / tau) + (Math.random() - 0.5) * 0.002;
+        }
+        [{ d: H, a: 0.65 }, { d: W, a: 0.52 }, { d: L, a: 0.41 }, { d: Math.hypot(W, H), a: 0.28 }, { d: Math.hypot(L, H), a: 0.22 }].forEach((rf) => {
+          const idx = Math.min(len - 1, Math.round((rf.d / STATE.speedC) * sr));
+          ir[idx] = rf.a;
+        });
+        analyzeRIR(ir, sr);
+      }
+
+      function analyzeRIR(ir, sr) {
+        const N = ir.length;
+        const edc = new Float64Array(N);
+        let sum = 0;
+        for (let i = N - 1; i >= 0; i--) { sum += ir[i] * ir[i]; edc[i] = sum; }
+        const edcDb = new Float32Array(N);
+        const norm0 = Math.max(1e-12, edc[0]);
+        for (let i = 0; i < N; i++) edcDb[i] = 10 * safeLog10(edc[i] / norm0 + 1e-9);
+
+        function findT(dbT) { for (let i = 0; i < N; i++) if (edcDb[i] <= dbT) return i / sr; return N / sr; }
+        const t5 = findT(-5), t10 = findT(-10), t25 = findT(-25), t35 = findT(-35);
+        const edt = clamp(t10 * 6, 0.08, 10);
+        const t20 = clamp((t25 - t5) * 3, 0.1, 10);
+        const t30 = clamp((t35 - t5) * 2, 0.1, 10);
+
+        let e50 = 0, e80 = 0, eTot = 0;
+        const n50 = Math.min(N, Math.floor(0.05 * sr)), n80 = Math.min(N, Math.floor(0.08 * sr));
+        for (let i = 0; i < N; i++) {
+          const e = ir[i] * ir[i]; eTot += e;
+          if (i < n50) e50 += e;
+          if (i < n80) e80 += e;
+        }
+        const c50 = 10 * safeLog10((e50 + 1e-9) / Math.max(1e-9, eTot - e50));
+        const c80 = 10 * safeLog10((e80 + 1e-9) / Math.max(1e-9, eTot - e80));
+        const d50 = Math.round((e50 / Math.max(1e-9, eTot)) * 100);
+
+        const cands = [];
+        for (let i = Math.floor(0.002 * sr); i < Math.min(N - 2, Math.floor(0.14 * sr)); i++) {
+          const v = Math.abs(ir[i]);
+          if (v > 0.14 && v >= Math.abs(ir[i - 1]) && v >= Math.abs(ir[i + 1])) {
+            cands.push({ ms: (i / sr) * 1000, db: 20 * safeLog10(v + 1e-9), amp: v });
+          }
+        }
+        cands.sort((a, b) => b.amp - a.amp);
+        const peaks = cands.slice(0, 5).sort((a, b) => a.ms - b.ms);
+
+        STATE.lastRIR = { ir, sr, edcDb, peaks, t20: Number(t20.toFixed(2)), edt: Number(edt.toFixed(2)), t30: Number(t30.toFixed(2)), c50: Number(c50.toFixed(1)), c80: Number(c80.toFixed(1)), d50 };
+        const dev = ((t20 - STATE.sabine) / Math.max(0.05, STATE.sabine)) * 100;
+        $('rT20').textContent = STATE.lastRIR.t20.toFixed(2) + ' s';
+        $('rEdtT30').textContent = STATE.lastRIR.edt.toFixed(2) + ' / ' + STATE.lastRIR.t30.toFixed(2) + ' s';
+        $('rClarity').textContent = (c50 >= 0 ? '+' : '') + STATE.lastRIR.c50 + ' / ' + (c80 >= 0 ? '+' : '') + STATE.lastRIR.c80 + ' / ' + d50 + '%';
+        $('rDevBadge').textContent = (dev >= 0 ? '+' : '') + dev.toFixed(1) + '%';
+
+        $('rirPeaksBody').innerHTML = peaks.length
+          ? peaks.map((p, idx) => '<tr><td>R' + (idx + 1) + '</td><td>' + p.ms.toFixed(1) + ' ms</td><td class="c-cyan">' + p.db.toFixed(1) + ' dB</td><td class="c-emerald">' + (STATE.speedC * p.ms / 1000).toFixed(2) + ' m</td></tr>').join('')
+          : '<tr><td colspan="4" class="center muted">—</td></tr>';
+
+        drawRIR(STATE.lastRIR);
+        drawEDC(STATE.lastRIR);
+      }
+
+      function drawRIR(rir) {
+        const c = $('rirCanvas'); if (!c || !c._w) return;
+        const ctx = c.getContext('2d'), w = c._w, h = c._h;
+        ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, w, h);
+        const viewMs = 150, haasX = 12 + (50 / viewMs) * (w - 24);
+        ctx.fillStyle = 'rgba(245,158,11,0.12)'; ctx.fillRect(12, 0, haasX - 12, h);
+        ctx.strokeStyle = 'rgba(245,158,11,0.5)'; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(haasX, 0); ctx.lineTo(haasX, h); ctx.stroke(); ctx.setLineDash([]);
+
+        const maxI = Math.min(rir.ir.length, Math.ceil((viewMs / 1000) * rir.sr));
+        const step = Math.max(1, Math.floor(maxI / Math.max(1, w * 2)));
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 1.4; ctx.beginPath();
+        for (let i = 0; i < maxI; i += step) {
+          const db = 20 * safeLog10(Math.abs(rir.ir[i]) + 1e-4);
+          const x = 12 + (i / Math.max(1, maxI)) * (w - 24);
+          const y = 16 + (clamp(db, -50, 0) / -50) * (h - 32);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.fillStyle = '#f59e0b'; ctx.fillText('Haas 0–50ms', 16, 13);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText('0 dB', w - 36, 13); ctx.fillText('-50 dB', w - 46, h - 6);
+      }
+
+      function drawEDC(rir) {
+        const c = $('edcCanvas'); if (!c || !c._w) return;
+        const ctx = c.getContext('2d'), w = c._w, h = c._h;
+        ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, w, h);
+        function yDb(db) { return 14 + (clamp(db, -60, 0) / -60) * (h - 28); }
+        ctx.fillStyle = 'rgba(16,185,129,0.1)'; ctx.fillRect(0, yDb(-5), w, yDb(-25) - yDb(-5));
+        const step = Math.max(1, Math.floor(rir.edcDb.length / 260));
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.beginPath();
+        for (let i = 0; i < rir.edcDb.length; i += step) {
+          const x = 12 + (i / Math.max(1, rir.edcDb.length - 1)) * (w - 24);
+          const y = yDb(rir.edcDb[i]);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px ui-monospace, monospace';
+        ctx.fillText('0 dB', 8, 13); ctx.fillText('-60 dB', 8, h - 6);
+        ctx.fillStyle = '#10b981'; ctx.fillText('T20: ' + rir.t20.toFixed(2) + 's', w - 76, 13);
+      }
+
+      async function runESS() {
+        const btn = $('btnRunESS'), wrap = $('essProgWrap'), fill = $('essProgFill'), pct = $('essProgPct'), lbl = $('essProgLbl');
+        btn.disabled = true; wrap.classList.remove('hidden');
+        const dur = num($('essDur').value, 3);
+        const f1 = num($('essStart').value, 100);
+        const f2 = num($('essEnd').value, 12000);
+
+        if (STATE.audioMode === 'live' && STATE.audioCtx && STATE.micStream) {
+          try {
+            lbl.textContent = 'Playing Live ESS...';
+            const sr = STATE.audioCtx.sampleRate, len = Math.floor(dur * sr);
+            const buf = STATE.audioCtx.createBuffer(1, len, sr), sw = buf.getChannelData(0);
+            const inv = new Float32Array(len);
+            const K = (dur * 2 * Math.PI * f1) / Math.log(f2 / f1), L = dur / Math.log(f2 / f1);
+            for (let i = 0; i < len; i++) {
+              const tm = i / sr, env = Math.min(1, i / (sr * 0.02), (len - i) / (sr * 0.02));
+              const s = Math.sin(K * (Math.exp(tm / L) - 1)) * env;
+              sw[i] = s * 0.35; inv[len - 1 - i] = s * Math.exp(-tm / L);
+            }
+            const rec = [];
+            const cap = STATE.audioCtx.createScriptProcessor(4096, 1, 1);
+            const ms = STATE.audioCtx.createMediaStreamSource(STATE.micStream);
+            ms.connect(cap); cap.connect(STATE.audioCtx.destination);
+            cap.onaudioprocess = (ev) => rec.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+            const src = STATE.audioCtx.createBufferSource();
+            src.buffer = buf; src.connect(STATE.audioCtx.destination); src.start();
+            const totMs = (dur + 0.6) * 1000, t0 = performance.now();
+            await new Promise((res) => {
+              function step() {
+                const el = performance.now() - t0, p = clamp((el / totMs) * 100, 0, 100);
+                fill.style.width = p + '%'; pct.textContent = Math.round(p) + '%';
+                if (el < totMs) requestAnimationFrame(step); else res();
+              }
+              requestAnimationFrame(step);
+            });
+            cap.disconnect(); ms.disconnect();
+            const yLen = rec.reduce((a, b) => a + b.length, 0);
+            const y = new Float32Array(yLen); let off = 0;
+            rec.forEach((ch) => { y.set(ch, off); off += ch.length; });
+            let nfft = 1; while (nfft < Math.min(131072, y.length + len)) nfft <<= 1;
+            const Yr = new Float32Array(nfft), Yi = new Float32Array(nfft), Hr = new Float32Array(nfft), Hi = new Float32Array(nfft);
+            for (let i = 0; i < Math.min(y.length, nfft); i++) Yr[i] = y[i];
+            for (let i = 0; i < Math.min(inv.length, nfft); i++) Hr[i] = inv[i];
+            fft(Yr, Yi, false); fft(Hr, Hi, false);
+            for (let i = 0; i < nfft; i++) {
+              const ar = Yr[i] * Hr[i] - Yi[i] * Hi[i], ai = Yr[i] * Hi[i] + Yi[i] * Hr[i];
+              Yr[i] = ar; Yi[i] = ai;
+            }
+            fft(Yr, Yi, true);
+            let maxV = 0, pk = 0;
+            for (let i = 0; i < nfft; i++) { const v = Math.abs(Yr[i]); if (v > maxV) { maxV = v; pk = i; } }
+            const outLen = Math.min(Math.floor(0.7 * sr), nfft - pk);
+            const ir = new Float32Array(outLen);
+            for (let i = 0; i < outLen; i++) ir[i] = Yr[pk + i] / Math.max(1e-6, maxV);
+            analyzeRIR(ir, sr);
+          } catch (e) {
+            synthRIR();
+          }
+        } else {
+          lbl.textContent = 'Synthesizing Room Impulse Response...';
+          const totMs = 1100, t0 = performance.now();
+          await new Promise((res) => {
+            function step() {
+              const el = performance.now() - t0, p = clamp((el / totMs) * 100, 0, 100);
+              fill.style.width = p + '%'; pct.textContent = Math.round(p) + '%';
+              if (el < totMs) requestAnimationFrame(step); else res();
+            }
+            requestAnimationFrame(step);
+          });
+          synthRIR();
+        }
+        btn.disabled = false;
+        setTimeout(() => wrap.classList.add('hidden'), 450);
+        showToast('RIR calculated: T20 = ' + STATE.lastRIR.t20.toFixed(2) + 's');
+      }
+
+      // ---------- TAB 4: Physics Calculators ----------
+      function calcISL() {
+        const L1 = num($('islL1').value, 80);
+        const r1 = Math.max(0.05, num($('islR1').value, 2));
+        const r2 = Math.max(0.05, num($('islR2').value, 10));
+        const drop = 20 * safeLog10(r2 / r1);
+        const L2 = L1 - drop;
+        $('islL2').textContent = L2.toFixed(1) + ' dB';
+        $('islDrop').textContent = (drop >= 0 ? '-' : '+') + Math.abs(drop).toFixed(1) + ' dB';
+        $('islBar').style.width = clamp((L2 / Math.max(1, L1)) * 100, 5, 100) + '%';
+      }
+
+      function calcPhysics() {
+        const f = Math.max(1, num($('waveF').value, 250));
+        const lam = STATE.speedC / f;
+        $('waveLambda').textContent = lam.toFixed(2) + ' m';
+        $('waveFrac').textContent = 'λ/4: ' + (lam / 4).toFixed(2) + 'm · λ/2: ' + (lam / 2).toFixed(2) + 'm';
+        const L = Math.max(1, num($('roomL').value, 8));
+        const W = Math.max(1, num($('roomW').value, 6));
+        const H = Math.max(1, num($('roomH').value, 3.2));
+        [1, 2, 3].forEach((n) => {
+          $('mL' + n).textContent = ((n * STATE.speedC) / (2 * L)).toFixed(1) + ' Hz';
+          $('mW' + n).textContent = ((n * STATE.speedC) / (2 * W)).toFixed(1) + ' Hz';
+          $('mH' + n).textContent = ((n * STATE.speedC) / (2 * H)).toFixed(1) + ' Hz';
+        });
+      }
+
+      // ---------- TAB 5: Logs & Standardized Exports ----------
+      const SAMPLE_LOG = {
+        id: 'SAMPLE-01', record_type: 'soundscape', timestamp: '2026-12-28T07:30:00Z',
+        copyright_owner: 'Mr. Upul Prabhashana (musicologist)', institution: 'UVPA Sri Lanka',
+        survey_language: 'en', site_name: 'Cinnamon Gardens Park (Sample)', site_code: 'CG-01',
+        gps_coords: '6.9147, 79.8770', weather: 'Clear', participant_id: 'P-SAMPLE', age_group: '26–35',
+        laeq_dba: 51.4, l10_dba: 56.2, l50_dba: 50.8, l90_dba: 44.1, centroid_hz: 1920,
+        ndsi: 0.42, schafer_class: 'Hi-Fi', iso_pleasantness: 0.62, iso_eventfulness: -0.14, iso_quadrant: 'Calm',
+        t20_rt60_sec: null, c50_db: null,
+        keynotes: 'Leaf rustle, distant traffic', signals: 'Parakeets', soundmarks: 'Park fountain',
+        field_notes: '[00:12] Birds · Sample record for testing exports.', photo_thumb: null
+      };
+
+      function loadLogs() {
+        try {
+          const raw = safeGet(LOGS_KEY, null);
+          if (raw) {
+            STATE.logs = JSON.parse(raw) || [];
+          } else {
+            STATE.logs = [SAMPLE_LOG];
+            safeSet(LOGS_KEY, JSON.stringify(STATE.logs));
+          }
+        } catch (e) {
+          STATE.logs = [SAMPLE_LOG];
+        }
+      }
+
+      function persistLogs() { safeSet(LOGS_KEY, JSON.stringify(STATE.logs)); }
+
+      function renderLogs() {
+        $('logCnt').textContent = STATE.logs.length;
+        const lVals = STATE.logs.map((r) => r.laeq_dba).filter((n) => typeof n === 'number' && Number.isFinite(n));
+        const pVals = STATE.logs.map((r) => r.iso_pleasantness).filter((n) => typeof n === 'number' && Number.isFinite(n));
+        const rtVals = STATE.logs.map((r) => r.t20_rt60_sec).filter((n) => typeof n === 'number' && Number.isFinite(n));
+        $('logAvgL').textContent = lVals.length ? (lVals.reduce((a, b) => a + b, 0) / lVals.length).toFixed(1) : '--';
+        $('logAvgP').textContent = pVals.length ? (pVals.reduce((a, b) => a + b, 0) / pVals.length).toFixed(2) : '--';
+        $('logAvgRT').textContent = rtVals.length ? (rtVals.reduce((a, b) => a + b, 0) / rtVals.length).toFixed(2) + 's' : '--';
+
+        const box = $('logsContainer');
+        if (!STATE.logs.length) {
+          box.innerHTML = '<div class="card center muted">No saved sessions yet.</div>';
+          return;
+        }
+        box.innerHTML = STATE.logs.map((r) =>
+          '<details class="log-card">' +
+            '<summary>' +
+              '<div class="between">' +
+                '<div class="row">' +
+                  '<span class="badge ' + (r.record_type === 'rir' ? 'b-cyan' : 'b-emerald') + '">' + r.record_type.toUpperCase() + '</span>' +
+                  '<strong style="font-size:13px;">' + (r.site_name || 'Site') + '</strong>' +
+                '</div>' +
+                '<span class="badge mono">' + String(r.survey_language || 'en').toUpperCase() + '</span>' +
+              '</div>' +
+              '<div class="xs mono muted" style="margin-top:6px;">' + String(r.timestamp || '').replace('T', ' ').slice(0, 19) + ' · ID: ' + (r.participant_id || '-') + ' · LAeq: ' + (r.laeq_dba ?? '--') + ' · NDSI: ' + (r.ndsi ?? '--') + ' · RT60: ' + (r.t20_rt60_sec ?? '--') + '</div>' +
+            '</summary>' +
+            '<div class="stack" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;">' +
+              '<div class="mono muted">GPS: ' + (r.gps_coords || '-') + ' · Weather: ' + (r.weather || '-') + ' · Schafer: ' + (r.schafer_class || '-') + ' · ISO (P, E): (' + (r.iso_pleasantness ?? '--') + ', ' + (r.iso_eventfulness ?? '--') + ')</div>' +
+              '<div><b>Keynotes:</b> ' + (r.keynotes || '-') + ' · <b>Signals:</b> ' + (r.signals || '-') + ' · <b>Soundmarks:</b> ' + (r.soundmarks || '-') + '</div>' +
+              '<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;white-space:pre-wrap;" class="mono xs">' + (r.field_notes || '-') + '</div>' +
+              (r.photo_thumb ? '<img src="' + r.photo_thumb + '" alt="Site" style="width:140px;height:94px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />' : '') +
+              '<div style="text-align:right;"><button class="btn-rose del-log-btn" data-id="' + r.id + '" style="min-height:34px;padding:4px 10px;font-size:11px;">Delete</button></div>' +
+            '</div>' +
+          '</details>'
+        ).join('');
+
+        box.querySelectorAll('.del-log-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            STATE.logs = STATE.logs.filter((x) => x.id !== id);
+            persistLogs(); renderLogs();
+            showToast('Deleted record', true);
+          });
+        });
+      }
+
+      const CSV_COLS = ['id', 'record_type', 'timestamp', 'copyright_owner', 'institution', 'survey_language', 'site_name', 'site_code', 'gps_coords', 'weather', 'participant_id', 'age_group', 'laeq_dba', 'l10_dba', 'l50_dba', 'l90_dba', 'centroid_hz', 'ndsi', 'schafer_class', 'iso_pleasantness', 'iso_eventfulness', 'iso_quadrant', 't20_rt60_sec', 'c50_db', 'keynotes', 'signals', 'soundmarks', 'field_notes'];
+      function csvEsc(v) { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+      function buildCSV() {
+        const rows = STATE.logs.map((r) => CSV_COLS.map((c) => csvEsc(r[c])).join(','));
+        return '\uFEFF' + [CSV_COLS.join(','), ...rows].join('\r\n');
+      }
+      function buildJSON() {
+        return JSON.stringify({
+          app: 'SoundScape Lab — Scientific Soundscape & Acoustics Workbench',
+          copyright: '© 2026 Mr. Upul Prabhashana (musicologist). All Rights Reserved.',
+          author: 'Mr. Upul Prabhashana (musicologist)',
+          title: 'Lecturer, Department of Musicology, Faculty of Music',
+          institution: 'UVPA Sri Lanka',
+          email: 'prabhashana.u@vpa.ac.lk',
+          exported_at: new Date().toISOString(),
+          records: STATE.logs.map(({ photo_thumb, ...rest }) => rest)
+        }, null, 2);
+      }
+
+      // ---------- DOM Ready Wiring (No fragile inline onclicks) ----------
+      document.addEventListener('DOMContentLoaded', () => {
+        specBuf = document.createElement('canvas');
+        specBufCtx = specBuf.getContext('2d');
+
+        // Header toggles
+        $('btnModeDemo').addEventListener('click', () => setAudioMode('demo'));
+        $('btnModeLive').addEventListener('click', () => setAudioMode('live'));
+        $('btnLangEN').addEventListener('click', () => setLanguage('en'));
+        $('btnLangSI').addEventListener('click', () => setLanguage('si'));
+        $('btnOpenTheories').addEventListener('click', () => $('theoryModal').classList.remove('hidden'));
+        $('btnFooterTheories').addEventListener('click', () => $('theoryModal').classList.remove('hidden'));
+        $('btnCloseTheories').addEventListener('click', () => $('theoryModal').classList.add('hidden'));
+        $('btnOpenAbout').addEventListener('click', () => $('aboutModal').classList.remove('hidden'));
+        $('btnFooterAbout').addEventListener('click', () => $('aboutModal').classList.remove('hidden'));
+        $('btnCloseAbout').addEventListener('click', () => $('aboutModal').classList.add('hidden'));
+
+        // Copy Email & Citations
+        $('btnCopyEmailFooter').addEventListener('click', () => copyText('prabhashana.u@vpa.ac.lk', 'Email copied'));
+        $('btnCopyEmailModal').addEventListener('click', () => copyText('prabhashana.u@vpa.ac.lk', 'Email copied'));
+        $('btnCopyAPA').addEventListener('click', () => copyText($('citeAPA').value, 'APA citation copied'));
+        $('btnCopyPlain').addEventListener('click', () => copyText($('citePlain').value, 'Plain citation copied'));
+
+        // Bottom Navigation
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+        $('btnGoSurvey').addEventListener('click', () => switchTab('survey'));
+
+        // Monitor controls
+        $('btnPauseMonitor').addEventListener('click', () => {
+          STATE.paused = !STATE.paused;
+          $('btnPauseMonitor').textContent = STATE.paused ? tr('btnResumeMon') : tr('btnPauseMon');
+        });
+        $('calSlider').value = STATE.calOffset;
+        $('calOffsetVal').textContent = (STATE.calOffset >= 0 ? '+' : '') + STATE.calOffset.toFixed(1);
+        $('calSlider').addEventListener('input', (e) => {
+          STATE.calOffset = num(e.target.value, 0);
+          safeSet('ssl_v5_cal', String(STATE.calOffset));
+          $('calOffsetVal').textContent = (STATE.calOffset >= 0 ? '+' : '') + STATE.calOffset.toFixed(1);
+        });
+        $('calFileInput').addEventListener('change', (e) => handleCalFile(e.target));
+        $('btnClearCal').addEventListener('click', () => {
+          STATE.calCurve = null; $('calFileInput').value = '';
+          $('calFileInfo').textContent = tr('calNone'); $('calBadge').textContent = 'dB(A) + offset';
+          $('btnClearCal').classList.add('hidden');
+        });
+        $('btnRecToggle').addEventListener('click', toggleRecording);
+        $('btnDownloadWav').addEventListener('click', () => {
+          if (STATE.lastWavBlob) saveBlob(STATE.lastWavBlob, STATE.lastWavName, 'audio/wav');
+        });
+
+        // Survey controls
+        $('pFam').addEventListener('input', (e) => { $('vFam').textContent = e.target.value; });
+        $('pSens').addEventListener('input', (e) => { $('vSens').textContent = e.target.value; });
+        document.querySelectorAll('.paq-sl').forEach((sl) => sl.addEventListener('input', updateISO));
+        document.querySelectorAll('.ev-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const el = Math.floor((Date.now() - STATE.sessionStart) / 1000);
+            const ts = String(Math.floor(el / 60)).padStart(2, '0') + ':' + String(el % 60).padStart(2, '0');
+            const label = tr(btn.getAttribute('data-ev'));
+            const ta = $('fieldNotes');
+            ta.value = (ta.value ? ta.value + '\n' : '') + '[' + ts + '] ' + label;
+          });
+        });
+        $('btnAddCustomEv').addEventListener('click', () => {
+          const val = $('customEventInput').value.trim();
+          if (!val) return;
+          const el = Math.floor((Date.now() - STATE.sessionStart) / 1000);
+          const ts = String(Math.floor(el / 60)).padStart(2, '0') + ':' + String(el % 60).padStart(2, '0');
+          const ta = $('fieldNotes');
+          ta.value = (ta.value ? ta.value + '\n' : '') + '[' + ts + '] ' + val;
+          $('customEventInput').value = '';
+        });
+        $('photoInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0]; if (!file) return;
+          const rd = new FileReader();
+          rd.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, 400 / Math.max(1, img.width));
+              const cv = document.createElement('canvas');
+              cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+              cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+              STATE.photoData = cv.toDataURL('image/jpeg', 0.7);
+              $('photoPreview').src = STATE.photoData;
+              $('photoPreviewWrap').classList.remove('hidden');
+            };
+            img.src = ev.target.result;
+          };
+          rd.readAsDataURL(file);
+        });
+        $('btnRemovePhoto').addEventListener('click', () => {
+          STATE.photoData = null; $('photoInput').value = '';
+          $('photoPreviewWrap').classList.add('hidden');
+        });
+        $('btnSaveSession').addEventListener('click', () => {
+          const rec = {
+            id: 'SS-' + Date.now().toString().slice(-6),
+            record_type: 'soundscape',
+            timestamp: new Date().toISOString(),
+            copyright_owner: 'Mr. Upul Prabhashana (musicologist)',
+            institution: 'UVPA Sri Lanka',
+            survey_language: STATE.lang,
+            site_name: $('siteName').value.trim() || 'Unnamed Site',
+            site_code: $('siteCode').value.trim() || '-',
+            gps_coords: $('siteLat').value + ', ' + $('siteLon').value,
+            weather: $('monWeather').value,
+            participant_id: $('pId').value.trim() || 'P-001',
+            age_group: $('pAge').value,
+            laeq_dba: Number(STATE.laeq.toFixed(1)),
+            l10_dba: Number(STATE.l10.toFixed(1)),
+            l50_dba: Number(STATE.l50.toFixed(1)),
+            l90_dba: Number(STATE.l90.toFixed(1)),
+            centroid_hz: STATE.centroid,
+            ndsi: Number(STATE.ndsi.toFixed(2)),
+            schafer_class: STATE.schafer,
+            iso_pleasantness: STATE.isoP,
+            iso_eventfulness: STATE.isoE,
+            iso_quadrant: STATE.isoQuad,
+            t20_rt60_sec: STATE.lastRIR ? STATE.lastRIR.t20 : null,
+            c50_db: STATE.lastRIR ? STATE.lastRIR.c50 : null,
+            keynotes: $('txtKeynote').value.trim() || '-',
+            signals: $('txtSignal').value.trim() || '-',
+            soundmarks: $('txtSoundmark').value.trim() || '-',
+            field_notes: $('fieldNotes').value.trim() || '-',
+            photo_thumb: STATE.photoData
+          };
+          STATE.logs.unshift(rec); persistLogs(); renderLogs();
+          showToast('Session saved to Logs');
+          switchTab('logs');
+        });
+
+        // Acoustics controls
+        ['roomL', 'roomW', 'roomH', 'roomDist', 'alphaSlider'].forEach((id) => $(id).addEventListener('input', updateRoomTheory));
+        $('matPreset').addEventListener('change', (e) => { $('alphaSlider').value = e.target.value; updateRoomTheory(); });
+        $('btnRunESS').addEventListener('click', runESS);
+        $('btnSaveRIR').addEventListener('click', () => {
+          if (!STATE.lastRIR) synthRIR();
+          const rec = {
+            id: 'RIR-' + Date.now().toString().slice(-6),
+            record_type: 'rir', timestamp: new Date().toISOString(),
+            copyright_owner: 'Mr. Upul Prabhashana (musicologist)', institution: 'UVPA Sri Lanka',
+            survey_language: STATE.lang, site_name: $('siteName').value.trim() || 'Indoor Room',
+            site_code: $('siteCode').value.trim() || '-', gps_coords: $('siteLat').value + ', ' + $('siteLon').value,
+            weather: 'Indoor/Controlled', participant_id: '-', age_group: '-',
+            laeq_dba: null, l10_dba: null, l50_dba: null, l90_dba: null, centroid_hz: null, ndsi: null, schafer_class: '-',
+            iso_pleasantness: null, iso_eventfulness: null, iso_quadrant: '-',
+            t20_rt60_sec: STATE.lastRIR.t20, c50_db: STATE.lastRIR.c50,
+            keynotes: '-', signals: '-', soundmarks: '-',
+            field_notes: 'EDT: ' + STATE.lastRIR.edt + 's | T30: ' + STATE.lastRIR.t30 + 's | C80: ' + STATE.lastRIR.c80 + 'dB | D50: ' + STATE.lastRIR.d50 + '% | Sabine: ' + STATE.sabine.toFixed(2) + 's',
+            photo_thumb: null
+          };
+          STATE.logs.unshift(rec); persistLogs(); renderLogs();
+          showToast('RIR snapshot saved');
+          switchTab('logs');
+        });
+
+        // Measure controls
+        $('envTemp').addEventListener('input', updateRoomTheory);
+        ['islL1', 'islR1', 'islR2'].forEach((id) => $(id).addEventListener('input', calcISL));
+        $('waveF').addEventListener('input', calcPhysics);
+        $('btnFetchGPS').addEventListener('click', () => {
+          try {
+            if (!navigator.geolocation) throw new Error('No GPS');
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                const lat = pos.coords.latitude.toFixed(4), lon = pos.coords.longitude.toFixed(4);
+                $('siteLat').value = lat; $('siteLon').value = lon;
+                $('monLocBadge').textContent = lat + ', ' + lon;
+                showToast('GPS updated');
+              },
+              () => showToast('GPS unavailable or denied — enter manually', true),
+              { timeout: 6000, enableHighAccuracy: true }
+            );
+          } catch (e) {
+            showToast('GPS unavailable — enter manually', true);
+          }
+        });
+        $('btnApplySLM').addEventListener('click', () => {
+          const slm = num($('refSLM').value, 55);
+          const newOff = clamp(slm - (STATE.laeq - STATE.calOffset), -30, 30);
+          STATE.calOffset = newOff;
+          $('calSlider').value = newOff;
+          $('calOffsetVal').textContent = (newOff >= 0 ? '+' : '') + newOff.toFixed(1);
+          safeSet('ssl_v5_cal', String(newOff));
+          showToast('Calibration offset set to ' + (newOff >= 0 ? '+' : '') + newOff.toFixed(1) + ' dB');
+        });
+
+        // Logs & Exports
+        $('btnExportCSV').addEventListener('click', () => saveBlob(new Blob([buildCSV()], { type: 'text/csv;charset=utf-8' }), 'soundscape_lab_export.csv', 'text/csv'));
+        $('btnExportJSON').addEventListener('click', () => saveBlob(new Blob([buildJSON()], { type: 'application/json' }), 'soundscape_lab_export.json', 'application/json'));
+        $('btnCopyModal').addEventListener('click', () => { $('copyModal').classList.remove('hidden'); $('copyDataArea').value = buildCSV(); });
+        $('btnCloseCopy').addEventListener('click', () => $('copyModal').classList.add('hidden'));
+        $('btnFillCSV').addEventListener('click', () => { $('copyDataArea').value = buildCSV(); });
+        $('btnFillJSON').addEventListener('click', () => { $('copyDataArea').value = buildJSON(); });
+        $('btnDoCopyData').addEventListener('click', () => copyText($('copyDataArea').value, 'Data copied to clipboard'));
+        $('btnClearLogs').addEventListener('click', () => {
+          const b = $('btnClearLogs');
+          if (!STATE.clearArmed) {
+            STATE.clearArmed = true;
+            b.textContent = tr('btnClearConfirm');
+            setTimeout(() => { STATE.clearArmed = false; b.textContent = tr('btnClear'); }, 3500);
+          } else {
+            STATE.logs = []; persistLogs(); renderLogs();
+            STATE.clearArmed = false; b.textContent = tr('btnClear');
+            showToast('All logs cleared', true);
+          }
+        });
+
+        // Boot sequence
+        loadLogs();
+        setLanguage(STATE.lang);
+        updateRoomTheory();
+        calcISL();
+        synthRIR();
+        resizeAll();
+        window.addEventListener('resize', resizeAll);
+        requestAnimationFrame(animLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
