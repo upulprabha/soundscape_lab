@@ -1,0 +1,109 @@
+name: Build SoundScape Lab APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Prepare web folder
+        run: |
+          mkdir -p www
+          if [ ! -f www/index.html ]; then
+            if [ -f soundscape_lab.html ]; then
+              cp soundscape_lab.html www/index.html
+            elif [ -f index.html ]; then
+              cp index.html www/index.html
+            else
+              echo "ERROR: www/index.html not found!"
+              exit 1
+            fi
+          fi
+
+      - name: Configure Capacitor 8 & Add Android
+        run: |
+          npm init -y
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "lk.ac.vpa.soundscapelab",
+            "appName": "SoundScape Lab",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https",
+              "hostname": "localhost"
+            }
+          }
+          EOF
+          npx cap add android
+
+      - name: Add Android Permissions
+        run: |
+          python3 - <<'PY'
+          import re
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+          perms = [
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.ACCESS_COARSE_LOCATION",
+              "android.permission.CAMERA",
+          ]
+          lines = [
+              f'    <uses-permission android:name="{p}" />'
+              for p in perms if p not in content
+          ]
+          if lines:
+              insert = "\n".join(lines) + "\n"
+              content, count = re.subn(
+                  r'(?m)^([ \t]*<application\b)',
+                  insert + r'\1',
+                  content,
+                  count=1,
+              )
+              if count == 0:
+                  raise SystemExit("ERROR: <application> tag not found")
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(content)
+          PY
+
+      - name: Sync Web Assets & Build Debug APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK for easy download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SoundScape-Lab.apk
+
+      - name: Upload APK directly
+        uses: actions/upload-artifact@v7
+        with:
+          path: SoundScape-Lab.apk
+          archive: false
